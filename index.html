@@ -1,0 +1,2970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PWHL Expected Goals (xG) — 2026-2027 Regular Season</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --pwhl-purple: #33058D;
+      --primary: #33058D;
+      --primary-light: #f3f0ff;
+      --primary-ring: rgba(51, 5, 141, 0.14);
+      --primary-border-soft: #d8c8f8;
+      --shot-blue: #2563eb;
+      --shot-blue-stroke: #1d4ed8;
+      --goal-red: #dc2626;
+      --goal-red-stroke: #991b1b;
+      --opp: #ea580c;
+      --opp-goal: #dc2626;
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .league-logo {
+      height: 58px;
+      width: auto;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--pwhl-purple);
+      line-height: 1.15;
+    }
+
+    .brand .season-line {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--pwhl-purple);
+      margin-top: 2px;
+      line-height: 1.25;
+    }
+
+    .brand .meta-line {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 10px 18px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+      margin-bottom: -1px;
+    }
+
+    .tab-btn:hover {
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Controls / Filter Bar */
+    .controls-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 22px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+    }
+
+    .controls-row + .controls-row {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 140px;
+      flex: 1;
+      text-align: center;
+    }
+
+    .control-group.wide {
+      min-width: 240px;
+      flex: 2;
+    }
+
+    .control-group.full {
+      width: 100%;
+      flex: 1 1 100%;
+    }
+
+    .control-group.compact {
+      flex: 0 0 auto;
+      min-width: auto;
+    }
+
+    .control-group label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .control-group.prominent label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.05em;
+    }
+
+    select, input[type="date"] {
+      height: 36px;
+      padding: 0 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      outline: none;
+      width: 100%;
+      text-align: center;
+      text-align-last: center;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    select option {
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    select:hover, input[type="date"]:hover,
+    select:focus, input[type="date"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-ring);
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .btn-secondary {
+      height: 36px;
+      padding: 0 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .btn-secondary:hover {
+      color: var(--primary);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-ring);
+    }
+
+    /* Custom Dropdowns (Skater & Game) — Centered & All Caps */
+    .custom-select {
+      position: relative;
+      width: 100%;
+    }
+
+    .custom-select-trigger {
+      position: relative;
+      width: 100%;
+      min-height: 54px;
+      padding: 10px 38px;
+      background: var(--bg);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 1.14rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text);
+      text-align: center;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .custom-select.compact-select .custom-select-trigger {
+      min-height: 36px;
+      height: 36px;
+      padding: 0 30px;
+      border-width: 1px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .custom-select-trigger:hover,
+    .custom-select.open .custom-select-trigger {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-ring);
+    }
+
+    .custom-select.compact-select .custom-select-trigger:hover,
+    .custom-select.compact-select.open .custom-select-trigger {
+      box-shadow: 0 0 0 2px var(--primary-ring);
+    }
+
+    .trigger-content {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .custom-select.compact-select .trigger-content {
+      gap: 8px;
+    }
+
+    .trigger-content span.skater-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dropdown-logo {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .chevron {
+      position: absolute;
+      right: 14px;
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      color: var(--text-muted);
+      transition: transform 0.15s;
+    }
+
+    .custom-select.compact-select .chevron {
+      right: 10px;
+      width: 15px;
+      height: 15px;
+    }
+
+    .custom-select.open .chevron {
+      transform: rotate(180deg);
+    }
+
+    .custom-select-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+      z-index: 200;
+      display: none;
+      overflow: hidden;
+    }
+
+    .custom-select.open .custom-select-menu {
+      display: block;
+    }
+
+    .custom-select-search {
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: inherit;
+      text-align: center;
+      text-transform: uppercase;
+      outline: none;
+      background: var(--surface);
+    }
+
+    .custom-select-options {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .custom-select-option {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.98rem;
+      text-transform: uppercase;
+      text-align: center;
+      color: var(--text);
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .custom-select.compact-select .custom-select-option {
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .custom-select-option:last-child {
+      border-bottom: none;
+    }
+
+    .custom-select-option:hover,
+    .custom-select-option.selected {
+      background: var(--primary-light);
+    }
+
+    .option-left {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    /* Matchup Strip (Visitor Logo | Visitor Score – Home Score | Home Logo) */
+    .game-option-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .game-date {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .matchup-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .matchup-logo {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+
+    .matchup-score {
+      font-weight: 700;
+      font-size: 0.88rem;
+      min-width: 14px;
+      text-align: center;
+      color: var(--text);
+    }
+
+    .matchup-sep {
+      color: var(--border-strong);
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    /* Segmented Toggle */
+    .segmented {
+      display: inline-flex;
+      justify-content: center;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 2px;
+      height: 36px;
+      margin: 0 auto;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .segmented:hover {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-ring);
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      padding: 0 12px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: color 0.15s, background-color 0.15s;
+    }
+
+    .segmented button:hover:not(.active) {
+      color: var(--primary);
+    }
+
+    .segmented button.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Profile Header */
+    .entity-header {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .player-photo {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+
+    .skater-team-logo {
+      width: 58px;
+      height: 58px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .team-logo-lg {
+      width: 60px;
+      height: 60px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .entity-title h2 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .entity-title p {
+      font-size: 1rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* Split Stat Groups (Skaters Tab) */
+    .stats-split {
+      display: grid;
+      grid-template-columns: 4fr 2fr;
+      gap: 16px;
+      margin-bottom: 20px;
+      align-items: start;
+    }
+
+    .stats-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stats-group-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .stats-group-label.dynamic-label {
+      color: var(--primary);
+      border-bottom-color: var(--primary-border-soft);
+    }
+
+    .stats-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .stats-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    /* Standard Stat Grid (Teams Tab) */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .stat-card.static-card {
+      background: var(--surface);
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+      color: var(--text);
+    }
+
+    .stat-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    /* Skater Plot Mode Toggle & Trend Metric Selector */
+    .skater-plot-toggle {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .skater-plot-toggle .segmented {
+      height: 40px;
+      padding: 3px;
+    }
+
+    .skater-plot-toggle .segmented button {
+      padding: 0 18px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .trend-metrics-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .trend-metric-btn {
+      height: 34px;
+      padding: 0 13px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+    }
+
+    .trend-metric-btn:hover {
+      color: var(--primary);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-ring);
+    }
+
+    .trend-metric-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .trend-context-line {
+      text-align: center;
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin: -4px 0 10px;
+    }
+
+    .trend-point {
+      cursor: pointer;
+      transition: stroke-width 0.12s;
+    }
+
+    .trend-point:hover {
+      stroke-width: 3;
+    }
+
+    /* Visualization Panel */
+    .viz-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+
+    .viz-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .viz-header.centered {
+      justify-content: center;
+    }
+
+    .viz-header h3 {
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      align-items: center;
+    }
+
+    .legend.all-caps {
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .legend-diamond {
+      width: 10px;
+      height: 10px;
+      transform: rotate(45deg);
+      display: inline-block;
+    }
+
+    .svg-container {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+    }
+
+    .svg-container svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .shot-point {
+      cursor: pointer;
+      transition: opacity 0.12s;
+    }
+
+    .shot-point:hover {
+      stroke: #0f172a;
+      stroke-width: 2.2;
+    }
+
+    .xg-label-inside {
+      font-size: 7.5px;
+      font-weight: 700;
+      fill: #ffffff;
+      pointer-events: none;
+      text-anchor: middle;
+      dominant-baseline: central;
+      font-variant-numeric: tabular-nums;
+      paint-order: stroke;
+      stroke: rgba(15, 23, 42, 0.55);
+      stroke-width: 1.8px;
+      stroke-linejoin: round;
+    }
+    
+    .xg-label-inside.goal-label {
+      fill: #0f172a;
+      stroke: rgba(255, 255, 255, 0.55);
+      stroke-width: 1.2px;
+    }
+
+    .xg-label-outside {
+      font-size: 9px;
+      font-weight: 600;
+      fill: #334155;
+      pointer-events: none;
+      font-variant-numeric: tabular-nums;
+      paint-order: stroke;
+      stroke: #ffffff;
+      stroke-width: 3px;
+      stroke-linejoin: round;
+    }
+
+    .xg-exclusion-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    /* Game Logs Table */
+    .section-heading {
+      font-size: 0.96rem;
+      font-weight: 700;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 12px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr.clickable {
+      cursor: pointer;
+    }
+
+    tbody tr.clickable:hover {
+      background: var(--primary-light);
+    }
+
+    tbody tr.selected-row {
+      background: var(--primary-light);
+      font-weight: 600;
+    }
+
+    /* Tooltip */
+    #tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.95);
+      color: #ffffff;
+      padding: 8px 11px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      z-index: 1000;
+      opacity: 0;
+      transition: opacity 0.1s;
+      max-width: 240px;
+    }
+
+    #tooltip .tt-title {
+      font-weight: 700;
+      margin-bottom: 2px;
+      font-size: 0.82rem;
+    }
+
+    #tooltip .tt-xg {
+      color: #93c5fd;
+      font-weight: 700;
+    }
+
+    #tooltip .tt-goal {
+      color: #fca5a5;
+      font-weight: 700;
+    }
+
+    /* Status / Error */
+    .status-box {
+      padding: 32px 16px;
+      text-align: center;
+      color: var(--text-muted);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      margin-top: 20px;
+    }
+
+    .footnote {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Tablet & Mobile Optimizations */
+    @media (max-width: 820px) {
+      .stats-split {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .stats-grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 14px 12px 48px;
+      }
+
+      .brand-wrap {
+        gap: 10px;
+      }
+
+      .league-logo {
+        height: 44px;
+      }
+
+      .brand h1 {
+        font-size: 1.35rem;
+      }
+
+      .brand .season-line {
+        font-size: 0.9rem;
+      }
+
+      .brand .meta-line {
+        font-size: 0.76rem;
+      }
+
+      .controls-card {
+        padding: 12px;
+      }
+
+      .control-group,
+      .control-group.wide {
+        min-width: calc(50% - 6px);
+        flex: 1 1 calc(50% - 6px);
+      }
+
+      .control-group.mobile-full {
+        min-width: 100%;
+        flex: 1 1 100%;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+
+      .stats-grid-4,
+      .stats-grid-2 {
+        gap: 8px;
+      }
+
+      .stat-value {
+        font-size: 1.2rem;
+      }
+
+      .entity-header {
+        gap: 12px;
+      }
+
+      .player-photo {
+        width: 76px;
+        height: 76px;
+      }
+
+      .skater-team-logo {
+        width: 50px;
+        height: 50px;
+      }
+
+      .dropdown-logo {
+        width: 30px;
+        height: 30px;
+      }
+
+      .entity-title h2 {
+        font-size: 1.4rem;
+      }
+
+      .entity-title p {
+        font-size: 0.92rem;
+      }
+
+      .viz-card {
+        padding: 12px;
+      }
+
+      .skater-plot-toggle .segmented button {
+        padding: 0 12px;
+        font-size: 0.76rem;
+      }
+
+      .trend-metric-btn {
+        height: 32px;
+        padding: 0 10px;
+        font-size: 0.72rem;
+      }
+
+      th, td {
+        padding: 8px 7px;
+        font-size: 0.78rem;
+      }
+
+      .custom-select-trigger {
+        font-size: 1.02rem;
+        min-height: 48px;
+        padding: 8px 34px;
+      }
+
+      .matchup-logo {
+        width: 20px;
+        height: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand-wrap">
+        <img class="league-logo"
+             src="https://upload.wikimedia.org/wikipedia/commons/a/ad/Logo_of_the_Professional_Women%E2%80%99s_Hockey_League.svg"
+             alt="PWHL Logo" />
+        <div class="brand">
+          <h1>PWHL Expected Goals (xG)</h1>
+          <div class="season-line">2026-2027 Regular Season</div>
+          <div class="meta-line" id="meta-line">Data By 18 Skaters · Loading dataset…</div>
+        </div>
+      </div>
+    </header>
+
+    <div id="loading-box" class="status-box">Loading PWHL schedule, game logs, and play-by-play data…</div>
+    <div id="error-box" class="status-box hidden"></div>
+
+    <main id="app-main" class="hidden">
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="skaters" role="tab">SKATERS</button>
+        <button class="tab-btn" data-tab="teams" role="tab">TEAMS</button>
+      </nav>
+
+      <!-- ================= SKATERS TAB ================= -->
+      <section id="tab-skaters" class="tab-panel active">
+        <div class="controls-card">
+          <!-- Row 1: Prominent Select Skater -->
+          <div class="controls-row">
+            <div class="control-group full prominent">
+              <label>SELECT SKATER</label>
+              <div class="custom-select" id="skater-dropdown">
+                <button type="button" class="custom-select-trigger" id="skater-trigger" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="trigger-content" id="skater-trigger-content">SELECT A SKATER…</span>
+                  <svg class="chevron" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                  </svg>
+                </button>
+                <div class="custom-select-menu" id="skater-menu">
+                  <input type="text" class="custom-select-search" id="skater-search" placeholder="SEARCH SKATER OR TEAM…" autocomplete="off" />
+                  <div class="custom-select-options" id="skater-options" role="listbox"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 2: Games and Date Filters -->
+          <div class="controls-row">
+            <div class="control-group wide mobile-full">
+              <label>GAME</label>
+              <div class="custom-select compact-select" id="skater-game-dropdown">
+                <button type="button" class="custom-select-trigger" id="skater-game-trigger" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="trigger-content" id="skater-game-trigger-content">ALL GAMES</span>
+                  <svg class="chevron" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                  </svg>
+                </button>
+                <div class="custom-select-menu">
+                  <div class="custom-select-options" id="skater-game-options" role="listbox"></div>
+                </div>
+              </div>
+            </div>
+            <div class="control-group">
+              <label for="skater-date-from">DATE FROM</label>
+              <input type="date" id="skater-date-from" />
+            </div>
+            <div class="control-group">
+              <label for="skater-date-to">DATE TO</label>
+              <input type="date" id="skater-date-to" />
+            </div>
+            <div class="control-group compact">
+              <label>&nbsp;</label>
+              <button class="btn-secondary" id="skater-reset">RESET</button>
+            </div>
+          </div>
+
+          <!-- Row 3: Game State and Shot Filter -->
+          <div class="controls-row">
+            <div class="control-group">
+              <label for="skater-state">GAME STATE</label>
+              <select id="skater-state">
+                <option value="ALL">ALL STATES</option>
+                <option value="EV">EVEN STRENGTH</option>
+                <option value="PP">POWER PLAY</option>
+                <option value="SH">SHORTHANDED</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label for="skater-danger">SHOT FILTER</label>
+              <select id="skater-danger">
+                <option value="ALL">ALL SHOTS</option>
+                <option value="HD">HIGH DANGER (XG ≥ 0.13)</option>
+                <option value="QUALITY">QUALITY (PWHL)</option>
+                <option value="REBOUND">REBOUNDS</option>
+                <option value="RUSH">RUSH SHOTS</option>
+                <option value="GOALS">GOALS ONLY</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="entity-header" id="skater-header"></div>
+
+        <!-- Split Summary Stat Boxes: Dynamic (Left) | Static All States (Right) -->
+        <div class="stats-split" id="skater-stats"></div>
+
+        <!-- Main Plot Mode Toggle -->
+        <div class="skater-plot-toggle">
+          <div class="segmented" id="skater-viz-mode">
+            <button type="button" data-mode="locations" class="active">SHOT LOCATIONS</button>
+            <button type="button" data-mode="trends">SHOT TRENDS</button>
+          </div>
+        </div>
+
+        <div class="viz-card">
+          <!-- Mode 1: Shot Locations (Rink Plot) -->
+          <div id="skater-locations-view">
+            <div class="viz-header centered">
+              <div class="legend all-caps">
+                <span class="legend-item">
+                  <span class="legend-dot" style="background: #33058D; border: 1.5px solid #220360;"></span>
+                  SHOT ON GOAL
+                </span>
+                <span class="legend-item">
+                  <span class="legend-diamond" style="background: #facc15; border: 1.5px solid #a16207;"></span>
+                  GOAL
+                </span>
+              </div>
+            </div>
+            <div class="svg-container" id="skater-rink-container"></div>
+          </div>
+
+          <!-- Mode 2: Shot Trends (Line Charts) -->
+          <div id="skater-trends-view" class="hidden">
+            <div class="viz-header centered">
+              <div class="trend-metrics-bar" id="skater-trend-metrics">
+                <button type="button" class="trend-metric-btn active" data-metric="shots">SHOTS</button>
+                <button type="button" class="trend-metric-btn" data-metric="xg">XG</button>
+                <button type="button" class="trend-metric-btn" data-metric="xg60">XG / 60</button>
+                <button type="button" class="trend-metric-btn" data-metric="xgPerShot">XG / SHOT</button>
+                <button type="button" class="trend-metric-btn" data-metric="teamShare">TEAM XG SHARE</button>
+              </div>
+            </div>
+            <div class="trend-context-line" id="skater-trends-context"></div>
+            <div class="svg-container" id="skater-trends-container"></div>
+          </div>
+
+          <p class="xg-exclusion-note">All xG data exclude empty nets, penalty shots, and shootouts.</p>
+        </div>
+
+        <h3 class="section-heading">SKATER GAME LOGS</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Matchup</th>
+                <th>TOI</th>
+                <th>G</th>
+                <th>A</th>
+                <th>P</th>
+                <th>Shots</th>
+                <th>xG</th>
+                <th>xG / 60</th>
+                <th>xG / Shot</th>
+                <th>HD</th>
+              </tr>
+            </thead>
+            <tbody id="skater-gamelogs-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= TEAMS TAB ================= -->
+      <section id="tab-teams" class="tab-panel">
+        <div class="controls-card">
+          <div class="controls-row">
+            <div class="control-group">
+              <label for="team-select">TEAM</label>
+              <select id="team-select"></select>
+            </div>
+            <div class="control-group compact">
+              <label>PLOT VIEW</label>
+              <div class="segmented" id="team-viz-mode">
+                <button type="button" data-mode="bullseye" class="active">BULLSEYE PLOT</button>
+                <button type="button" data-mode="rink">HALF-RINK</button>
+              </div>
+            </div>
+            <div class="control-group">
+              <label for="team-opponent">OPPONENT</label>
+              <select id="team-opponent"></select>
+            </div>
+            <div class="control-group">
+              <label for="team-state">TEAM GAME STATE</label>
+              <select id="team-state">
+                <option value="ALL">ALL STATES</option>
+                <option value="EV">EVEN STRENGTH</option>
+                <option value="PP">TEAM POWER PLAY</option>
+                <option value="PK">TEAM PENALTY KILL</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="controls-row">
+            <div class="control-group wide mobile-full">
+              <label>GAME</label>
+              <div class="custom-select compact-select" id="team-game-dropdown">
+                <button type="button" class="custom-select-trigger" id="team-game-trigger" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="trigger-content" id="team-game-trigger-content">ALL GAMES</span>
+                  <svg class="chevron" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                  </svg>
+                </button>
+                <div class="custom-select-menu">
+                  <div class="custom-select-options" id="team-game-options" role="listbox"></div>
+                </div>
+              </div>
+            </div>
+            <div class="control-group">
+              <label for="team-danger">SHOT FILTER</label>
+              <select id="team-danger">
+                <option value="ALL">ALL SHOTS</option>
+                <option value="HD">HIGH DANGER (XG ≥ 0.13)</option>
+                <option value="QUALITY">QUALITY (PWHL)</option>
+                <option value="REBOUND">REBOUNDS</option>
+                <option value="RUSH">RUSH SHOTS</option>
+                <option value="GOALS">GOALS ONLY</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label for="team-date-from">DATE FROM</label>
+              <input type="date" id="team-date-from" />
+            </div>
+            <div class="control-group">
+              <label for="team-date-to">DATE TO</label>
+              <input type="date" id="team-date-to" />
+            </div>
+            <div class="control-group compact">
+              <label>&nbsp;</label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="team-show-labels" />
+                XG LABELS
+              </label>
+            </div>
+            <div class="control-group compact">
+              <label>&nbsp;</label>
+              <button class="btn-secondary" id="team-reset">RESET</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="entity-header" id="team-header"></div>
+        <div class="stats-grid" id="team-stats"></div>
+
+        <div class="viz-card">
+          <div class="viz-header">
+            <h3 id="team-viz-title">Bullseye Plot</h3>
+            <div class="legend" id="team-viz-legend"></div>
+          </div>
+          <div class="svg-container" id="team-viz-container"></div>
+          <p class="footnote" id="team-viz-footnote"></p>
+          <p class="xg-exclusion-note">All xG data exclude empty nets, penalty shots, and shootouts.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="tooltip"></div>
+
+  <script>
+    // =========================================================================
+    // Configuration & Helpers
+    // =========================================================================
+    const HIGH_DANGER_XG = 0.13;
+
+    const STATE_LABELS = {
+      ALL: "ALL STATES",
+      EV:  "EVEN STRENGTH",
+      PP:  "POWER PLAY",
+      SH:  "SHORTHANDED"
+    };
+
+    const TEAM_NAMES = {
+      BOS: "Boston Fleet",
+      MIN: "Minnesota Frost",
+      MTL: "Montréal Victoire",
+      NY:  "New York Sirens",
+      OTT: "Ottawa Charge",
+      TOR: "Toronto Sceptres",
+      VAN: "Vancouver Goldeneyes",
+      SEA: "Seattle Torrent",
+      VGS: "Vegas Vanguards",
+      DET: "Detroit Clutch",
+      HAM: "Hamilton Havoc",
+      SJ:  "San Jose Sea Lions"
+    };
+
+    const NO_PHOTO_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+        <rect width="80" height="80" fill="#f1f5f9"/>
+        <circle cx="40" cy="30" r="14" fill="#cbd5e1"/>
+        <path d="M16 72 C16 54 64 54 64 72 Z" fill="#cbd5e1"/>
+      </svg>`
+    );
+
+    function playerPhotoUrl(playerId) {
+      return `https://assets.leaguestat.com/pwhl/240x240/${playerId}.jpg`;
+    }
+
+    function teamLogoUrl(teamId) {
+      return `https://assets.leaguestat.com/pwhl/logos/${teamId}.png`;
+    }
+
+    function teamLogoFallback(img, teamId) {
+      if (!img.dataset.triedSmall) {
+        img.dataset.triedSmall = "1";
+        img.src = `https://assets.leaguestat.com/pwhl/logos/50x50/${teamId}.png`;
+      } else {
+        img.style.display = "none";
+      }
+    }
+
+    // Renders: Visitor Logo | Visitor Score – Home Score | Home Logo
+    function renderMatchupHtml(game) {
+      if (!game) return "—";
+      return `
+        <span class="matchup-strip">
+          <img class="matchup-logo" src="${teamLogoUrl(game.away_team_id)}" alt="${game.away_team}" title="${game.away_team}"
+               onerror="teamLogoFallback(this, ${game.away_team_id})" />
+          <span class="matchup-score">${game.away_goals}</span>
+          <span class="matchup-sep">–</span>
+          <span class="matchup-score">${game.home_goals}</span>
+          <img class="matchup-logo" src="${teamLogoUrl(game.home_team_id)}" alt="${game.home_team}" title="${game.home_team}"
+               onerror="teamLogoFallback(this, ${game.home_team_id})" />
+        </span>
+      `;
+    }
+
+    function fmtNum(val, digits = 2) {
+      if (val === null || val === undefined || Number.isNaN(val)) return "—";
+      return Number(val).toFixed(digits);
+    }
+
+    function fmtSigned(val, digits = 2) {
+      if (val === null || val === undefined || Number.isNaN(val)) return "—";
+      const s = Number(val).toFixed(digits);
+      return val > 0 ? `+${s}` : s;
+    }
+
+    function fmtClock(periodSeconds) {
+      const m = Math.floor(periodSeconds / 60);
+      const s = Math.floor(periodSeconds % 60);
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function fmtToiFromMinutes(totalMin) {
+      if (!totalMin || Number.isNaN(totalMin)) return "0:00";
+      const totalSec = Math.round(totalMin * 60);
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return `${m}:${String(s).padStart(2, "0")}`;
+    }
+
+    function shotRadiusInsideLabel(xg) {
+      return Math.max(9.5, Math.min(13.5, 8.8 + Math.sqrt(Math.max(0, xg)) * 7));
+    }
+
+    function shotRadiusCompact(xg) {
+      return Math.max(3.5, Math.min(10.5, 3.2 + Math.sqrt(Math.max(0, xg)) * 10));
+    }
+
+    function matchesShotFilter(shot, filterVal) {
+      if (filterVal === "ALL") return true;
+      if (filterVal === "HD") return shot.xg >= HIGH_DANGER_XG;
+      if (filterVal === "QUALITY") return (shot.shot_quality || "").toLowerCase().startsWith("quality");
+      if (filterVal === "REBOUND") return shot.rebound === 1;
+      if (filterVal === "RUSH") return shot.rush === 1;
+      if (filterVal === "GOALS") return shot.event === "goal";
+      return true;
+    }
+
+    function closeAllDropdowns(exceptId = null) {
+      document.querySelectorAll(".custom-select.open").forEach(dd => {
+        if (dd.id !== exceptId) {
+          dd.classList.remove("open");
+          const btn = dd.querySelector(".custom-select-trigger");
+          if (btn) btn.setAttribute("aria-expanded", "false");
+        }
+      });
+    }
+
+    // =========================================================================
+    // Global State
+    // =========================================================================
+    let METADATA = null;
+    let SCHEDULE = [];
+    let PBP = [];
+    let GAMELOGS = [];
+    let SCHEDULE_MAP = new Map();
+    let SKATERS = [];
+    let TEAMS = [];
+    let selectedSkaterId = null;
+    let selectedSkaterGameId = "ALL";
+    let selectedTeamGameId = "ALL";
+    let skaterVizMode = "locations";   // "locations" | "trends"
+    let skaterTrendMetric = "shots";   // "shots" | "xg" | "xg60" | "xgPerShot" | "teamShare"
+    let teamVizMode = "bullseye";
+
+    // =========================================================================
+    // Data Loading & Initialization
+    // =========================================================================
+    async function init() {
+      try {
+        const [metaRes, schedRes, pbpRes, logsRes] = await Promise.all([
+          fetch("./Export/metadata.json"),
+          fetch("./Export/schedule.json"),
+          fetch("./Export/pbp.json"),
+          fetch("./Export/gamelogs.json")
+        ]);
+
+        if (!metaRes.ok || !schedRes.ok || !pbpRes.ok || !logsRes.ok) {
+          throw new Error("Could not fetch JSON files from ./Export/ (expected metadata.json, schedule.json, pbp.json, gamelogs.json)");
+        }
+
+        METADATA = await metaRes.json();
+        SCHEDULE = (await schedRes.json()).map(g => ({
+          ...g,
+          game_id: Number(g.game_id)
+        }));
+        PBP = (await pbpRes.json()).map(s => ({
+          ...s,
+          game_id: Number(s.game_id),
+          shooter_id: Number(s.shooter_id),
+          xg: Number(s.xg) || 0,
+          x_location: Number(s.x_location),
+          y_location: Number(s.y_location),
+          distance: Number(s.distance),
+          angle: Number(s.angle)
+        }));
+        GAMELOGS = (await logsRes.json()).map(l => ({
+          ...l,
+          game_id: Number(l.game_id),
+          player_id: Number(l.player_id),
+          team_id: Number(l.team_id),
+          opponent_id: Number(l.opponent_id),
+          goals: Number(l.goals) || 0,
+          assists: Number(l.assists) || 0,
+          points: Number(l.points) || 0,
+          shots: Number(l.shots) || 0,
+          toi_min: l.toi_min !== null && l.toi_min !== undefined ? Number(l.toi_min) : 0
+        }));
+
+        SCHEDULE.forEach(g => SCHEDULE_MAP.set(g.game_id, g));
+
+        renderHeaderMeta();
+        buildIndices();
+        wireEvents();
+
+        document.getElementById("loading-box").classList.add("hidden");
+        document.getElementById("app-main").classList.remove("hidden");
+
+        // Initialize with highest-xG skater
+        if (SKATERS.length > 0) {
+          selectedSkaterId = SKATERS[0].player_id;
+        }
+        renderSkaterDropdownOptions("");
+        updateSkaterTrigger();
+        populateSkaterGames();
+        populateTeamDropdown();
+        renderSkaterTab();
+        renderTeamTab();
+      } catch (err) {
+        document.getElementById("loading-box").classList.add("hidden");
+        const box = document.getElementById("error-box");
+        box.classList.remove("hidden");
+        box.innerHTML = `<strong>Unable to load data.</strong><br>${err.message}<br><br>
+          <span style="font-size:0.82rem;">If testing locally, serve the folder via a local web server rather than opening via <code>file://</code>.</span>`;
+      }
+    }
+
+    function renderHeaderMeta() {
+      const updated = METADATA?.last_updated_utc
+        ? new Date(METADATA.last_updated_utc).toLocaleString(undefined, {
+            year: "numeric", month: "short", day: "numeric",
+            hour: "2-digit", minute: "2-digit"
+          })
+        : "Unknown";
+      document.getElementById("meta-line").textContent = `Data By 18 Skaters · Updated ${updated}`;
+    }
+
+    function buildIndices() {
+      const skaterMap = new Map();
+      for (const l of GAMELOGS) {
+        if (!l.player_id) continue;
+        if (!skaterMap.has(l.player_id)) {
+          skaterMap.set(l.player_id, {
+            player_id: l.player_id,
+            player: l.player,
+            position: l.position || "",
+            team: l.team,
+            team_id: l.team_id,
+            latest_date: l.date,
+            total_xg: 0,
+            gp: 0,
+            toi_min: 0
+          });
+        }
+        const entry = skaterMap.get(l.player_id);
+        entry.gp += 1;
+        entry.toi_min += l.toi_min;
+        if (l.date >= entry.latest_date) {
+          entry.latest_date = l.date;
+          entry.team = l.team;
+          entry.team_id = l.team_id;
+          if (l.position) entry.position = l.position;
+        }
+      }
+
+      for (const s of PBP) {
+        if (!s.shooter_id) continue;
+        if (!skaterMap.has(s.shooter_id)) {
+          skaterMap.set(s.shooter_id, {
+            player_id: s.shooter_id,
+            player: s.shooter,
+            position: "",
+            team: s.event_team,
+            team_id: s.event_team_id,
+            latest_date: s.date,
+            total_xg: 0,
+            gp: 0,
+            toi_min: 0
+          });
+        }
+        skaterMap.get(s.shooter_id).total_xg += s.xg;
+      }
+
+      SKATERS = Array.from(skaterMap.values()).sort((a, b) =>
+        b.total_xg - a.total_xg || b.toi_min - a.toi_min || a.player.localeCompare(b.player)
+      );
+
+      const teamMap = new Map();
+      for (const g of SCHEDULE) {
+        if (!teamMap.has(g.home_team_id)) {
+          teamMap.set(g.home_team_id, { team_id: g.home_team_id, code: g.home_team });
+        }
+        if (!teamMap.has(g.away_team_id)) {
+          teamMap.set(g.away_team_id, { team_id: g.away_team_id, code: g.away_team });
+        }
+      }
+      TEAMS = Array.from(teamMap.values()).sort((a, b) => a.code.localeCompare(b.code));
+    }
+
+    function wireEvents() {
+      // Tab switching
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          closeAllDropdowns();
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+          document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+        });
+      });
+
+      // Custom Skater Dropdown
+      const skaterDropdown = document.getElementById("skater-dropdown");
+      const skaterTrigger = document.getElementById("skater-trigger");
+      const skaterSearch = document.getElementById("skater-search");
+
+      skaterTrigger.addEventListener("click", () => {
+        closeAllDropdowns("skater-dropdown");
+        const isOpen = skaterDropdown.classList.toggle("open");
+        skaterTrigger.setAttribute("aria-expanded", String(isOpen));
+        if (isOpen) {
+          skaterSearch.value = "";
+          renderSkaterDropdownOptions("");
+          setTimeout(() => skaterSearch.focus(), 20);
+        }
+      });
+
+      skaterSearch.addEventListener("input", (e) => {
+        renderSkaterDropdownOptions(e.target.value);
+      });
+
+      // Custom Skater Game Dropdown
+      const skaterGameDropdown = document.getElementById("skater-game-dropdown");
+      const skaterGameTrigger = document.getElementById("skater-game-trigger");
+      skaterGameTrigger.addEventListener("click", () => {
+        closeAllDropdowns("skater-game-dropdown");
+        const isOpen = skaterGameDropdown.classList.toggle("open");
+        skaterGameTrigger.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      // Custom Team Game Dropdown
+      const teamGameDropdown = document.getElementById("team-game-dropdown");
+      const teamGameTrigger = document.getElementById("team-game-trigger");
+      teamGameTrigger.addEventListener("click", () => {
+        closeAllDropdowns("team-game-dropdown");
+        const isOpen = teamGameDropdown.classList.toggle("open");
+        teamGameTrigger.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      // Close dropdowns on outside click
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".custom-select")) {
+          closeAllDropdowns();
+        }
+      });
+
+      // Skater filters
+      ["skater-state", "skater-danger", "skater-date-from", "skater-date-to"]
+        .forEach(id => document.getElementById(id).addEventListener("change", renderSkaterTab));
+
+      document.getElementById("skater-reset").addEventListener("click", () => {
+        resetSkaterFilters(true);
+      });
+
+      // Skater main plot mode toggle (Shot Locations vs Shot Trends)
+      document.querySelectorAll("#skater-viz-mode button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#skater-viz-mode button").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          skaterVizMode = btn.dataset.mode;
+          renderSkaterTab();
+        });
+      });
+
+      // Skater trend metric selector
+      document.querySelectorAll("#skater-trend-metrics button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#skater-trend-metrics button").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          skaterTrendMetric = btn.dataset.metric;
+          renderSkaterTab();
+        });
+      });
+
+      // Team controls
+      document.getElementById("team-select").addEventListener("change", () => {
+        resetTeamFilters(false);
+        populateTeamOpponentsAndGames();
+        renderTeamTab();
+      });
+
+      document.getElementById("team-opponent").addEventListener("change", () => {
+        selectedTeamGameId = "ALL";
+        populateTeamGamesOnly();
+        renderTeamTab();
+      });
+
+      ["team-state", "team-danger", "team-date-from", "team-date-to", "team-show-labels"]
+        .forEach(id => document.getElementById(id).addEventListener("change", renderTeamTab));
+
+      document.getElementById("team-reset").addEventListener("click", () => {
+        resetTeamFilters(true);
+      });
+
+      document.querySelectorAll("#team-viz-mode button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#team-viz-mode button").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          teamVizMode = btn.dataset.mode;
+          renderTeamTab();
+        });
+      });
+    }
+
+    // =========================================================================
+    // SKATERS TAB LOGIC
+    // =========================================================================
+    function renderSkaterDropdownOptions(query) {
+      const q = (query || "").trim().toLowerCase();
+      const container = document.getElementById("skater-options");
+
+      const matches = SKATERS.filter(s => {
+        if (!q) return true;
+        const fullTeam = (TEAM_NAMES[s.team] || s.team).toLowerCase();
+        return (
+          s.player.toLowerCase().includes(q) ||
+          s.team.toLowerCase().includes(q) ||
+          fullTeam.includes(q)
+        );
+      });
+
+      if (matches.length === 0) {
+        container.innerHTML = `<div style="padding:12px 14px;color:var(--text-muted);font-size:0.86rem;text-align:center;">NO MATCHING SKATERS</div>`;
+        return;
+      }
+
+      container.innerHTML = matches.map(s => `
+        <div class="custom-select-option ${s.player_id === selectedSkaterId ? "selected" : ""}"
+             data-player-id="${s.player_id}" role="option">
+          <span class="option-left">
+            <img class="dropdown-logo" src="${teamLogoUrl(s.team_id)}" alt="${s.team}"
+                 onerror="teamLogoFallback(this, ${s.team_id})" />
+            <span>${s.player}</span>
+          </span>
+        </div>
+      `).join("");
+
+      container.querySelectorAll(".custom-select-option").forEach(opt => {
+        opt.addEventListener("click", () => {
+          selectedSkaterId = Number(opt.dataset.playerId);
+          closeAllDropdowns();
+          updateSkaterTrigger();
+          resetSkaterFilters(false);
+          populateSkaterGames();
+          renderSkaterTab();
+        });
+      });
+    }
+
+    function updateSkaterTrigger() {
+      const s = SKATERS.find(p => p.player_id === selectedSkaterId);
+      if (!s) return;
+      document.getElementById("skater-trigger-content").innerHTML = `
+        <img class="dropdown-logo" src="${teamLogoUrl(s.team_id)}" alt="${s.team}"
+             onerror="teamLogoFallback(this, ${s.team_id})" />
+        <span class="skater-name">${s.player}</span>
+      `;
+    }
+
+    function populateSkaterGames() {
+      const logs = GAMELOGS.filter(l => l.player_id === selectedSkaterId);
+      const gameIds = [...new Set(logs.map(l => l.game_id))];
+      const games = gameIds
+        .map(id => SCHEDULE_MAP.get(id))
+        .filter(Boolean)
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      const container = document.getElementById("skater-game-options");
+      container.innerHTML = `
+        <div class="custom-select-option ${selectedSkaterGameId === "ALL" ? "selected" : ""}" data-game-id="ALL" role="option">
+          ALL GAMES
+        </div>
+      ` + games.map(g => `
+        <div class="custom-select-option ${Number(selectedSkaterGameId) === g.game_id ? "selected" : ""}" data-game-id="${g.game_id}" role="option">
+          <span class="game-option-row">
+            <span class="game-date">${g.date}</span>
+            ${renderMatchupHtml(g)}
+          </span>
+        </div>
+      `).join("");
+
+      container.querySelectorAll(".custom-select-option").forEach(opt => {
+        opt.addEventListener("click", () => {
+          selectedSkaterGameId = opt.dataset.gameId === "ALL" ? "ALL" : Number(opt.dataset.gameId);
+          closeAllDropdowns();
+          updateSkaterGameTrigger();
+          populateSkaterGames();
+          renderSkaterTab();
+        });
+      });
+
+      updateSkaterGameTrigger();
+    }
+
+    function updateSkaterGameTrigger() {
+      const target = document.getElementById("skater-game-trigger-content");
+      if (selectedSkaterGameId === "ALL") {
+        target.innerHTML = `ALL GAMES`;
+        return;
+      }
+      const g = SCHEDULE_MAP.get(Number(selectedSkaterGameId));
+      if (!g) {
+        target.innerHTML = `ALL GAMES`;
+        return;
+      }
+      target.innerHTML = `
+        <span class="game-option-row">
+          <span class="game-date">${g.date}</span>
+          ${renderMatchupHtml(g)}
+        </span>
+      `;
+    }
+
+    function resetSkaterFilters(rerender = true) {
+      document.getElementById("skater-state").value = "ALL";
+      document.getElementById("skater-danger").value = "ALL";
+      selectedSkaterGameId = "ALL";
+      document.getElementById("skater-date-from").value = "";
+      document.getElementById("skater-date-to").value = "";
+      populateSkaterGames();
+      if (rerender) renderSkaterTab();
+    }
+
+    function renderSkaterTab() {
+      const skaterInfo = SKATERS.find(s => s.player_id === selectedSkaterId);
+      if (!skaterInfo) return;
+
+      const stateFilter = document.getElementById("skater-state").value;
+      const dangerFilter = document.getElementById("skater-danger").value;
+      const gameFilter = selectedSkaterGameId;
+      const dateFrom = document.getElementById("skater-date-from").value;
+      const dateTo = document.getElementById("skater-date-to").value;
+
+      const allSkaterLogs = GAMELOGS.filter(l => l.player_id === selectedSkaterId);
+      const filteredLogs = allSkaterLogs.filter(l => {
+        if (gameFilter !== "ALL" && l.game_id !== Number(gameFilter)) return false;
+        if (dateFrom && l.date < dateFrom) return false;
+        if (dateTo && l.date > dateTo) return false;
+        return true;
+      });
+
+      const allSkaterShots = PBP.filter(s => s.shooter_id === selectedSkaterId);
+      const allStateShotsInRange = allSkaterShots.filter(s => {
+        if (gameFilter !== "ALL" && s.game_id !== Number(gameFilter)) return false;
+        if (dateFrom && s.date < dateFrom) return false;
+        if (dateTo && s.date > dateTo) return false;
+        return true;
+      });
+
+      const filteredShots = allStateShotsInRange.filter(s => {
+        if (stateFilter !== "ALL" && s.strength_state !== stateFilter) return false;
+        if (!matchesShotFilter(s, dangerFilter)) return false;
+        return true;
+      });
+
+      const teamName = TEAM_NAMES[skaterInfo.team] || skaterInfo.team;
+      const posSuffix = skaterInfo.position ? ` · ${skaterInfo.position}` : "";
+
+      // Profile header (Photo | Team Logo | Name & Team/Position)
+      document.getElementById("skater-header").innerHTML = `
+        <img class="player-photo" src="${playerPhotoUrl(skaterInfo.player_id)}" alt="${skaterInfo.player}"
+             onerror="this.onerror=null; this.src='${NO_PHOTO_SVG}';" />
+        <img class="skater-team-logo" src="${teamLogoUrl(skaterInfo.team_id)}" alt="${teamName}"
+             onerror="teamLogoFallback(this, ${skaterInfo.team_id})" />
+        <div class="entity-title">
+          <h2>${skaterInfo.player}</h2>
+          <p>${teamName}${posSuffix}</p>
+        </div>
+      `;
+
+      // Static (All States) metrics
+      const gp = filteredLogs.length;
+      const totalToiMin = filteredLogs.reduce((acc, l) => acc + l.toi_min, 0);
+      const toiPerGp = gp > 0 ? totalToiMin / gp : 0;
+      const officialGoals = filteredLogs.reduce((acc, l) => acc + l.goals, 0);
+      const officialAssists = filteredLogs.reduce((acc, l) => acc + l.assists, 0);
+      const officialPoints = filteredLogs.reduce((acc, l) => acc + l.points, 0);
+      const allStateXg = allStateShotsInRange.reduce((acc, s) => acc + s.xg, 0);
+      const allStateXgPer60 = totalToiMin > 0 ? (allStateXg / totalToiMin) * 60 : 0;
+
+      // Dynamic (Selected Game State / Shot Filter) metrics
+      const pbpShots = filteredShots.length;
+      const pbpGoals = filteredShots.filter(s => s.event === "goal").length;
+      const totalXg = filteredShots.reduce((acc, s) => acc + s.xg, 0);
+      const xgPerGame = gp > 0 ? totalXg / gp : 0;
+      const xgPerShot = pbpShots > 0 ? totalXg / pbpShots : 0;
+      const hdShots = filteredShots.filter(s => s.xg >= HIGH_DANGER_XG).length;
+      const gMinusXg = pbpGoals - totalXg;
+
+      const selectedStateHeading = `Selected Game State · ${STATE_LABELS[stateFilter] || stateFilter}`;
+
+      document.getElementById("skater-stats").innerHTML = `
+        <div class="stats-group">
+          <div class="stats-group-label dynamic-label">${selectedStateHeading}</div>
+          <div class="stats-grid-4">
+            <div class="stat-card">
+              <div class="stat-label">Total xG</div>
+              <div class="stat-value">${fmtNum(totalXg, 2)}</div>
+              <div class="stat-sub">G − xG: ${fmtSigned(gMinusXg, 2)}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">xG / Game</div>
+              <div class="stat-value">${fmtNum(xgPerGame, 2)}</div>
+              <div class="stat-sub">GP: ${gp}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">xG / Shot</div>
+              <div class="stat-value">${fmtNum(xgPerShot, 3)}</div>
+              <div class="stat-sub">Shots: ${pbpShots}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">High Danger</div>
+              <div class="stat-value">${hdShots}</div>
+              <div class="stat-sub">xG ≥ ${HIGH_DANGER_XG.toFixed(2)}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-group">
+          <div class="stats-group-label">All States</div>
+          <div class="stats-grid-2">
+            <div class="stat-card static-card">
+              <div class="stat-label">xG / 60</div>
+              <div class="stat-value">${fmtNum(allStateXgPer60, 2)}</div>
+              <div class="stat-sub">TOI/GP: ${fmtToiFromMinutes(toiPerGp)}</div>
+            </div>
+            <div class="stat-card static-card">
+              <div class="stat-label">Scoring</div>
+              <div class="stat-value">${officialGoals}G · ${officialAssists}A</div>
+              <div class="stat-sub">${officialPoints} PTS</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Main Plot: Shot Locations (Rink) vs Shot Trends (Line Charts)
+      const locView = document.getElementById("skater-locations-view");
+      const trendsView = document.getElementById("skater-trends-view");
+
+      if (skaterVizMode === "locations") {
+        locView.classList.remove("hidden");
+        trendsView.classList.add("hidden");
+        renderHalfRink(
+          document.getElementById("skater-rink-container"),
+          filteredShots,
+          { insideLabels: true }
+        );
+      } else {
+        locView.classList.add("hidden");
+        trendsView.classList.remove("hidden");
+        renderSkaterTrendsChart(
+          document.getElementById("skater-trends-container"),
+          allSkaterLogs,
+          allSkaterShots,
+          { stateFilter, dangerFilter, dateFrom, dateTo, selectedGameId: gameFilter }
+        );
+      }
+
+      // Game Logs (static all-states totals)
+      renderSkaterGameLogs(allSkaterLogs, allSkaterShots, gameFilter);
+    }
+
+    function renderSkaterGameLogs(allSkaterLogs, allSkaterShots, selectedGameFilter) {
+      const pbpByGame = new Map();
+      for (const s of allSkaterShots) {
+        if (!pbpByGame.has(s.game_id)) {
+          pbpByGame.set(s.game_id, { shots: 0, xg: 0, hd: 0 });
+        }
+        const agg = pbpByGame.get(s.game_id);
+        agg.shots += 1;
+        agg.xg += s.xg;
+        if (s.xg >= HIGH_DANGER_XG) agg.hd += 1;
+      }
+
+      const sortedLogs = [...allSkaterLogs].sort((a, b) => b.date.localeCompare(a.date));
+      const tbody = document.getElementById("skater-gamelogs-body");
+
+      if (sortedLogs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;color:var(--text-muted);padding:20px;">No game logs available.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = sortedLogs.map(l => {
+        const g = SCHEDULE_MAP.get(l.game_id);
+        const matchupHtml = g
+          ? renderMatchupHtml(g)
+          : `${l.is_home ? "vs" : "@"} ${l.opponent}`;
+        const pbp = pbpByGame.get(l.game_id) || { shots: 0, xg: 0, hd: 0 };
+        const xgPer60 = l.toi_min > 0 ? (pbp.xg / l.toi_min) * 60 : null;
+        const isSelected = selectedGameFilter !== "ALL" && Number(selectedGameFilter) === l.game_id;
+
+        return `
+          <tr class="clickable ${isSelected ? "selected-row" : ""}" data-game-id="${l.game_id}" title="Click to filter shot map to this game">
+            <td>${l.date}</td>
+            <td>${matchupHtml}</td>
+            <td>${l.toi_str || "—"}</td>
+            <td><strong>${l.goals}</strong></td>
+            <td>${l.assists}</td>
+            <td>${l.points}</td>
+            <td>${l.shots}</td>
+            <td>${fmtNum(pbp.xg, 2)}</td>
+            <td>${fmtNum(xgPer60, 2)}</td>
+            <td>${pbp.shots > 0 ? fmtNum(pbp.xg / pbp.shots, 3) : "—"}</td>
+            <td>${pbp.hd}</td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.querySelectorAll("tr.clickable").forEach(tr => {
+        tr.addEventListener("click", () => {
+          const gid = Number(tr.dataset.gameId);
+          selectedSkaterGameId = Number(selectedSkaterGameId) === gid ? "ALL" : gid;
+          populateSkaterGames();
+          renderSkaterTab();
+        });
+      });
+    }
+
+    // =========================================================================
+    // TEAMS TAB LOGIC
+    // =========================================================================
+    function populateTeamDropdown() {
+      const sel = document.getElementById("team-select");
+      sel.innerHTML = TEAMS.map(t =>
+        `<option value="${t.team_id}">${t.code} — ${TEAM_NAMES[t.code] || t.code}</option>`
+      ).join("");
+      populateTeamOpponentsAndGames();
+    }
+
+    function populateTeamOpponentsAndGames() {
+      const teamId = Number(document.getElementById("team-select").value);
+      const teamGames = SCHEDULE.filter(g => g.home_team_id === teamId || g.away_team_id === teamId);
+
+      const oppMap = new Map();
+      for (const g of teamGames) {
+        const oppId = g.home_team_id === teamId ? g.away_team_id : g.home_team_id;
+        const oppCode = g.home_team_id === teamId ? g.away_team : g.home_team;
+        oppMap.set(oppId, oppCode);
+      }
+
+      const oppSel = document.getElementById("team-opponent");
+      oppSel.innerHTML = `<option value="ALL">ALL OPPONENTS</option>` +
+        Array.from(oppMap.entries())
+          .sort((a, b) => a[1].localeCompare(b[1]))
+          .map(([id, code]) => `<option value="${id}">${code} — ${TEAM_NAMES[code] || code}</option>`)
+          .join("");
+
+      selectedTeamGameId = "ALL";
+      populateTeamGamesOnly();
+    }
+
+    function populateTeamGamesOnly() {
+      const teamId = Number(document.getElementById("team-select").value);
+      const oppVal = document.getElementById("team-opponent").value;
+
+      const teamGames = SCHEDULE
+        .filter(g => {
+          const involvesTeam = g.home_team_id === teamId || g.away_team_id === teamId;
+          if (!involvesTeam) return false;
+          if (oppVal !== "ALL") {
+            const oppId = Number(oppVal);
+            return g.home_team_id === oppId || g.away_team_id === oppId;
+          }
+          return true;
+        })
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      const container = document.getElementById("team-game-options");
+      container.innerHTML = `
+        <div class="custom-select-option ${selectedTeamGameId === "ALL" ? "selected" : ""}" data-game-id="ALL" role="option">
+          ALL GAMES
+        </div>
+      ` + teamGames.map(g => `
+        <div class="custom-select-option ${Number(selectedTeamGameId) === g.game_id ? "selected" : ""}" data-game-id="${g.game_id}" role="option">
+          <span class="game-option-row">
+            <span class="game-date">${g.date}</span>
+            ${renderMatchupHtml(g)}
+          </span>
+        </div>
+      `).join("");
+
+      container.querySelectorAll(".custom-select-option").forEach(opt => {
+        opt.addEventListener("click", () => {
+          selectedTeamGameId = opt.dataset.gameId === "ALL" ? "ALL" : Number(opt.dataset.gameId);
+          closeAllDropdowns();
+          updateTeamGameTrigger();
+          populateTeamGamesOnly();
+          renderTeamTab();
+        });
+      });
+
+      updateTeamGameTrigger();
+    }
+
+    function updateTeamGameTrigger() {
+      const target = document.getElementById("team-game-trigger-content");
+      if (selectedTeamGameId === "ALL") {
+        target.innerHTML = `ALL GAMES`;
+        return;
+      }
+      const g = SCHEDULE_MAP.get(Number(selectedTeamGameId));
+      if (!g) {
+        target.innerHTML = `ALL GAMES`;
+        return;
+      }
+      target.innerHTML = `
+        <span class="game-option-row">
+          <span class="game-date">${g.date}</span>
+          ${renderMatchupHtml(g)}
+        </span>
+      `;
+    }
+
+    function resetTeamFilters(rerender = true) {
+      document.getElementById("team-opponent").value = "ALL";
+      document.getElementById("team-state").value = "ALL";
+      document.getElementById("team-danger").value = "ALL";
+      selectedTeamGameId = "ALL";
+      document.getElementById("team-date-from").value = "";
+      document.getElementById("team-date-to").value = "";
+      populateTeamGamesOnly();
+      if (rerender) renderTeamTab();
+    }
+
+    function renderTeamTab() {
+      const teamId = Number(document.getElementById("team-select").value);
+      const teamObj = TEAMS.find(t => t.team_id === teamId);
+      if (!teamObj) return;
+
+      const oppVal = document.getElementById("team-opponent").value;
+      const stateFilter = document.getElementById("team-state").value;
+      const dangerFilter = document.getElementById("team-danger").value;
+      const gameFilter = selectedTeamGameId;
+      const dateFrom = document.getElementById("team-date-from").value;
+      const dateTo = document.getElementById("team-date-to").value;
+      const showLabels = document.getElementById("team-show-labels").checked;
+
+      const matchingGames = SCHEDULE.filter(g => {
+        if (g.home_team_id !== teamId && g.away_team_id !== teamId) return false;
+        if (oppVal !== "ALL") {
+          const oppId = Number(oppVal);
+          if (g.home_team_id !== oppId && g.away_team_id !== oppId) return false;
+        }
+        if (gameFilter !== "ALL" && g.game_id !== Number(gameFilter)) return false;
+        if (dateFrom && g.date < dateFrom) return false;
+        if (dateTo && g.date > dateTo) return false;
+        return true;
+      });
+
+      const validGameIds = new Set(matchingGames.map(g => g.game_id));
+
+      const shotsFor = [];
+      const shotsAgainst = [];
+
+      for (const s of PBP) {
+        if (!validGameIds.has(s.game_id)) continue;
+        if (!matchesShotFilter(s, dangerFilter)) continue;
+
+        const isTeamShot = s.event_team_id === teamId;
+
+        if (stateFilter === "EV" && s.strength_state !== "EV") continue;
+        if (stateFilter === "PP") {
+          if (isTeamShot && s.strength_state !== "PP") continue;
+          if (!isTeamShot && s.strength_state !== "SH") continue;
+        }
+        if (stateFilter === "PK") {
+          if (isTeamShot && s.strength_state !== "SH") continue;
+          if (!isTeamShot && s.strength_state !== "PP") continue;
+        }
+
+        if (isTeamShot) shotsFor.push(s);
+        else shotsAgainst.push(s);
+      }
+
+      let oppLabel = "All Opponents";
+      if (gameFilter !== "ALL") {
+        const g = SCHEDULE_MAP.get(Number(gameFilter));
+        if (g) {
+          const oppCode = g.home_team_id === teamId ? g.away_team : g.home_team;
+          oppLabel = `${oppCode} (${g.date})`;
+        }
+      } else if (oppVal !== "ALL") {
+        const oppObj = TEAMS.find(t => t.team_id === Number(oppVal));
+        oppLabel = oppObj ? (TEAM_NAMES[oppObj.code] || oppObj.code) : "Opponent";
+      }
+
+      const teamName = TEAM_NAMES[teamObj.code] || teamObj.code;
+      document.getElementById("team-header").innerHTML = `
+        <img class="team-logo-lg" src="${teamLogoUrl(teamObj.team_id)}" alt="${teamObj.code}"
+             onerror="teamLogoFallback(this, ${teamObj.team_id})" />
+        <div class="entity-title">
+          <h2>${teamName}</h2>
+          <p>vs ${oppLabel} · ${matchingGames.length} game${matchingGames.length === 1 ? "" : "s"}</p>
+        </div>
+      `;
+
+      const gp = matchingGames.length;
+      const xgf = shotsFor.reduce((a, s) => a + s.xg, 0);
+      const xga = shotsAgainst.reduce((a, s) => a + s.xg, 0);
+      const xgPct = (xgf + xga) > 0 ? (xgf / (xgf + xga)) * 100 : null;
+      const gf = shotsFor.filter(s => s.event === "goal").length;
+      const ga = shotsAgainst.filter(s => s.event === "goal").length;
+      const sf = shotsFor.length;
+      const sa = shotsAgainst.length;
+
+      document.getElementById("team-stats").innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">xG%</div>
+          <div class="stat-value">${xgPct !== null ? fmtNum(xgPct, 1) + "%" : "—"}</div>
+          <div class="stat-sub">Diff: ${fmtSigned(xgf - xga, 2)}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">xG For</div>
+          <div class="stat-value">${fmtNum(xgf, 2)}</div>
+          <div class="stat-sub">${gp ? fmtNum(xgf / gp, 2) + " / game" : "—"}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">xG Against</div>
+          <div class="stat-value">${fmtNum(xga, 2)}</div>
+          <div class="stat-sub">${gp ? fmtNum(xga / gp, 2) + " / game" : "—"}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Goals (F / A)</div>
+          <div class="stat-value">${gf} / ${ga}</div>
+          <div class="stat-sub">GF%: ${(gf + ga) ? fmtNum((gf / (gf + ga)) * 100, 1) + "%" : "—"}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Shots (F / A)</div>
+          <div class="stat-value">${sf} / ${sa}</div>
+          <div class="stat-sub">SF%: ${(sf + sa) ? fmtNum((sf / (sf + sa)) * 100, 1) + "%" : "—"}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">xG / Shot (F / A)</div>
+          <div class="stat-value">${sf ? fmtNum(xgf / sf, 3) : "—"}</div>
+          <div class="stat-sub">Against: ${sa ? fmtNum(xga / sa, 3) : "—"}</div>
+        </div>
+      `;
+
+      const vizContainer = document.getElementById("team-viz-container");
+      const vizTitle = document.getElementById("team-viz-title");
+      const vizLegend = document.getElementById("team-viz-legend");
+      const vizFootnote = document.getElementById("team-viz-footnote");
+
+      if (teamVizMode === "bullseye") {
+        vizTitle.textContent = `Bullseye Plot — ${teamObj.code} (Left) vs ${oppLabel} (Right)`;
+        vizLegend.innerHTML = `
+          <span class="legend-item">
+            <span class="legend-dot" style="background: #33058D; border: 1.5px solid #220360;"></span>
+            Shot on Goal
+          </span>
+          <span class="legend-item">
+            <span class="legend-diamond" style="background: #facc15; border: 1.5px solid #a16207;"></span>
+            Goal
+          </span>
+          <span class="legend-item">
+            <span class="legend-diamond" style="background: #9333ea; border: 1.5px solid #581c87;"></span>
+            ${teamObj.code} Goal
+          </span>
+          <span class="legend-item">
+            <span class="legend-dot" style="background: rgba(234,88,12,0.28); border: 1.5px solid #ea580c;"></span>
+            Opp Shot
+          </span>
+          <span class="legend-item">
+            <span class="legend-diamond" style="background: #dc2626; border: 1.5px solid #7f1d1d;"></span>
+            Opp Goal
+          </span>
+        `;
+        vizFootnote.textContent =
+          "Net is centered at (0, 0) with rings every 10 feet. Selected team shoots from left to right; opponents are rotated 180° to shoot from right to left.";
+
+        renderBullseyePlot(vizContainer, shotsFor, shotsAgainst, {
+          teamCode: teamObj.code,
+          oppLabel,
+          showLabels
+        });
+      } else {
+        vizTitle.textContent = `Offensive Zone Shot Map — ${teamObj.code} Shots For`;
+        vizLegend.innerHTML = `
+          <span class="legend-item">
+            <span class="legend-dot" style="background: #2563eb; border: 1.5px solid #1d4ed8;"></span>
+            Shot on Goal
+          </span>
+          <span class="legend-item">
+            <span class="legend-diamond" style="background: #dc2626; border: 1.5px solid #991b1b;"></span>
+            Goal
+          </span>
+        `;
+        vizFootnote.textContent =
+          "Displays offensive shot locations for the selected team. Hover over any shot for shooter and xG details.";
+
+        renderHalfRink(vizContainer, shotsFor, { insideLabels: showLabels });
+      }
+    }
+
+    // =========================================================================
+    // SVG RENDERER 1: OFFENSIVE ZONE RINK (With Non-Ozone Strip Below Blue Line)
+    // =========================================================================
+    function renderHalfRink(container, shots, { insideLabels = true }) {
+      const scale = 6.2;
+      const minX = 14; // Deeper strip outside the blue line (blue line is at x = 25)
+      const padX = 24;
+      const padY = 18;
+      const rinkW = 85 * scale;
+      const rinkH = (100 - minX) * scale;
+      const svgW = rinkW + padX * 2;
+      const svgH = rinkH + padY * 2;
+
+      const mapX = (yFt) => padX + (yFt + 42.5) * scale;
+      const mapY = (xFt) => {
+        // Clamp all non-ozone shots (x < 25) neatly outside the blue line at x = 20.5
+        const plottedX = xFt < 25 ? 20.5 : Math.min(99, xFt);
+        return padY + (100 - plottedX) * scale;
+      };
+
+      const goalLineY = padY + (100 - 89) * scale;
+      const blueLineY = padY + (100 - 25) * scale;
+      const cornerR = 28 * scale;
+
+      let svg = `
+        <svg viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <clipPath id="half-rink-clip">
+              <path d="
+                M ${padX} ${padY + rinkH}
+                L ${padX} ${padY + cornerR}
+                A ${cornerR} ${cornerR} 0 0 1 ${padX + cornerR} ${padY}
+                L ${padX + rinkW - cornerR} ${padY}
+                A ${cornerR} ${cornerR} 0 0 1 ${padX + rinkW} ${padY + cornerR}
+                L ${padX + rinkW} ${padY + rinkH}
+                Z
+              " />
+            </clipPath>
+          </defs>
+
+          <!-- Ice Surface (almost white) -->
+          <path d="
+            M ${padX} ${padY + rinkH}
+            L ${padX} ${padY + cornerR}
+            A ${cornerR} ${cornerR} 0 0 1 ${padX + cornerR} ${padY}
+            L ${padX + rinkW - cornerR} ${padY}
+            A ${cornerR} ${cornerR} 0 0 1 ${padX + rinkW} ${padY + cornerR}
+            L ${padX + rinkW} ${padY + rinkH}
+            Z
+          " fill="#fdfeff" stroke="#cbd5e1" stroke-width="2" />
+
+          <g clip-path="url(#half-rink-clip)">
+            <!-- Subtle band below blue line for non-ozone shots -->
+            <rect x="${padX}" y="${blueLineY}" width="${rinkW}" height="${padY + rinkH - blueLineY}"
+                  fill="#f8fafc" />
+            <!-- Blue Line -->
+            <line x1="${padX}" y1="${blueLineY}" x2="${padX + rinkW}" y2="${blueLineY}"
+                  stroke="#93c5fd" stroke-width="5" />
+            <!-- Goal Line -->
+            <line x1="${padX}" y1="${goalLineY}" x2="${padX + rinkW}" y2="${goalLineY}"
+                  stroke="#fca5a5" stroke-width="2" />
+            <!-- Goal Crease -->
+            <path d="
+              M ${mapX(-6)} ${goalLineY}
+              A ${6 * scale} ${6 * scale} 0 0 0 ${mapX(6)} ${goalLineY}
+              Z
+            " fill="#dbeafe" stroke="#60a5fa" stroke-width="1.5" />
+            <!-- Goal Net -->
+            <rect x="${mapX(-3)}" y="${goalLineY - 3.5 * scale}" width="${6 * scale}" height="${3.5 * scale}"
+                  rx="4" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5" />
+            <!-- Faceoff Circles -->
+            <circle cx="${mapX(-22)}" cy="${padY + (100 - 69) * scale}" r="${15 * scale}" fill="none" stroke="#fecaca" stroke-width="1.5" />
+            <circle cx="${mapX(-22)}" cy="${padY + (100 - 69) * scale}" r="3.5" fill="#f87171" />
+            <circle cx="${mapX(22)}" cy="${padY + (100 - 69) * scale}" r="${15 * scale}" fill="none" stroke="#fecaca" stroke-width="1.5" />
+            <circle cx="${mapX(22)}" cy="${padY + (100 - 69) * scale}" r="3.5" fill="#f87171" />
+            <!-- Non-Ozone Label -->
+            <text x="${svgW / 2}" y="${padY + rinkH - 10}" text-anchor="middle"
+                  font-size="10" font-weight="700" letter-spacing="1.2" fill="#94a3b8">
+              ALL NON-OZONE SHOTS
+            </text>
+          </g>
+      `;
+
+      const sorted = [...shots].sort((a, b) => (a.event === "goal" ? 1 : 0) - (b.event === "goal" ? 1 : 0));
+
+      sorted.forEach((s, idx) => {
+        const cx = mapX(s.y_location);
+        const cy = mapY(s.x_location);
+        const r = insideLabels ? shotRadiusInsideLabel(s.xg) : shotRadiusCompact(s.xg);
+        const isGoal = s.event === "goal";
+
+        if (isGoal) {
+          const d = r * 1.22;
+          svg += `
+            <polygon class="shot-point" data-idx="${idx}"
+              points="${cx},${cy - d} ${cx + d},${cy} ${cx},${cy + d} ${cx - d},${cy}"
+              fill="#facc15" fill-opacity="0.92" stroke="#a16207" stroke-opacity="0.98" stroke-width="1.5" />
+          `;
+        } else {
+          svg += `
+            <circle class="shot-point" data-idx="${idx}"
+              cx="${cx}" cy="${cy}" r="${r}"
+              fill="#33058D" fill-opacity="0.62" stroke="#220360" stroke-opacity="0.88" stroke-width="1.4" />
+          `;
+        }
+
+        if (insideLabels) {
+          svg += `<text class="xg-label-inside ${isGoal ? "goal-label" : ""}" x="${cx}" y="${cy}">${fmtNum(s.xg, 2)}</text>`;
+        }
+      });
+
+      if (sorted.length === 0) {
+        svg += `<text x="${svgW / 2}" y="${svgH / 2}" text-anchor="middle" fill="#94a3b8" font-size="14">No shots match current filters</text>`;
+      }
+
+      svg += `</svg>`;
+      container.innerHTML = svg;
+      bindShotTooltips(container, sorted);
+    }
+
+    // =========================================================================
+    // SVG RENDERER 2: SKATER SHOT TRENDS LINE CHART
+    // =========================================================================
+    const TREND_METRIC_CONFIG = {
+      shots:     { label: "SHOTS",         digits: 0, suffix: "",  isInt: true,  allStatesOnly: false },
+      xg:        { label: "XG",            digits: 2, suffix: "",  isInt: false, allStatesOnly: false },
+      xg60:      { label: "XG / 60",       digits: 2, suffix: "",  isInt: false, allStatesOnly: true  },
+      xgPerShot: { label: "XG / SHOT",     digits: 3, suffix: "",  isInt: false, allStatesOnly: false },
+      teamShare: { label: "TEAM XG SHARE", digits: 1, suffix: "%", isInt: false, allStatesOnly: false }
+    };
+
+    const SHORT_MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+
+    function fmtShortDate(isoDate) {
+      if (!isoDate) return "";
+      const parts = isoDate.split("-");
+      if (parts.length !== 3) return isoDate;
+      return `${SHORT_MONTHS[Number(parts[1]) - 1] || parts[1]} ${Number(parts[2])}`;
+    }
+
+    function computeNiceScale(rawMax, isInt) {
+      if (!rawMax || rawMax <= 0) {
+        return isInt ? { max: 4, step: 1 } : { max: 1, step: 0.25 };
+      }
+      if (isInt) {
+        const candidates = [1, 2, 3, 4, 5, 10, 15, 20];
+        const step = candidates.find(s => Math.ceil(rawMax / s) <= 5) || Math.ceil(rawMax / 4);
+        const max = Math.max(step * 2, Math.ceil(rawMax / step) * step);
+        return { max, step };
+      }
+      const roughStep = rawMax / 4;
+      const pow10 = Math.pow(10, Math.floor(Math.log10(roughStep)));
+      const norm = roughStep / pow10;
+      const niceNorm = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10;
+      const step = niceNorm * pow10;
+      const max = Math.ceil((rawMax * 1.08) / step) * step;
+      return { max, step };
+    }
+
+    function renderSkaterTrendsChart(container, allSkaterLogs, allSkaterShots, { stateFilter, dangerFilter, dateFrom, dateTo, selectedGameId }) {
+      const cfg = TREND_METRIC_CONFIG[skaterTrendMetric] || TREND_METRIC_CONFIG.shots;
+
+      // Chronological games within the selected date range
+      const gamesInRange = allSkaterLogs
+        .filter(l => {
+          if (dateFrom && l.date < dateFrom) return false;
+          if (dateTo && l.date > dateTo) return false;
+          return true;
+        })
+        .sort((a, b) => a.date.localeCompare(b.date) || a.game_id - b.game_id);
+
+      const gameIdsSet = new Set(gamesInRange.map(l => l.game_id));
+      const skaterTeamByGame = new Map(gamesInRange.map(l => [l.game_id, l.team_id]));
+
+      // Aggregate skater filtered shots, skater all-state xG, and team filtered xG per game
+      const skaterFilteredByGame = new Map();
+      const skaterAllStateByGame = new Map();
+      for (const s of allSkaterShots) {
+        if (!gameIdsSet.has(s.game_id)) continue;
+        skaterAllStateByGame.set(s.game_id, (skaterAllStateByGame.get(s.game_id) || 0) + s.xg);
+
+        if (stateFilter !== "ALL" && s.strength_state !== stateFilter) continue;
+        if (!matchesShotFilter(s, dangerFilter)) continue;
+
+        if (!skaterFilteredByGame.has(s.game_id)) {
+          skaterFilteredByGame.set(s.game_id, { shots: 0, xg: 0, goals: 0 });
+        }
+        const agg = skaterFilteredByGame.get(s.game_id);
+        agg.shots += 1;
+        agg.xg += s.xg;
+        if (s.event === "goal") agg.goals += 1;
+      }
+
+      const teamFilteredXgByGame = new Map();
+      if (skaterTrendMetric === "teamShare") {
+        for (const s of PBP) {
+          if (!gameIdsSet.has(s.game_id)) continue;
+          if (s.event_team_id !== skaterTeamByGame.get(s.game_id)) continue;
+          if (stateFilter !== "ALL" && s.strength_state !== stateFilter) continue;
+          if (!matchesShotFilter(s, dangerFilter)) continue;
+          teamFilteredXgByGame.set(s.game_id, (teamFilteredXgByGame.get(s.game_id) || 0) + s.xg);
+        }
+      }
+
+      let totShots = 0, totXg = 0, totAllStateXg = 0, totToi = 0, totTeamXg = 0;
+
+      const points = gamesInRange.map(l => {
+        const fAgg = skaterFilteredByGame.get(l.game_id) || { shots: 0, xg: 0, goals: 0 };
+        const allStateXg = skaterAllStateByGame.get(l.game_id) || 0;
+        const teamXg = teamFilteredXgByGame.get(l.game_id) || 0;
+        const g = SCHEDULE_MAP.get(l.game_id);
+
+        totShots += fAgg.shots;
+        totXg += fAgg.xg;
+        totAllStateXg += allStateXg;
+        totToi += l.toi_min;
+        totTeamXg += teamXg;
+
+        let val = null;
+        if (skaterTrendMetric === "shots") {
+          val = fAgg.shots;
+        } else if (skaterTrendMetric === "xg") {
+          val = fAgg.xg;
+        } else if (skaterTrendMetric === "xg60") {
+          val = l.toi_min > 0 ? (allStateXg / l.toi_min) * 60 : null;
+        } else if (skaterTrendMetric === "xgPerShot") {
+          val = fAgg.shots > 0 ? fAgg.xg / fAgg.shots : null;
+        } else if (skaterTrendMetric === "teamShare") {
+          val = teamXg > 0 ? (fAgg.xg / teamXg) * 100 : null;
+        }
+
+        return {
+          game_id: l.game_id,
+          date: l.date,
+          oppLabel: `${l.is_home ? "VS" : "@"} ${l.opponent}`,
+          matchupStr: g ? `${g.away_team} ${g.away_goals} @ ${g.home_team} ${g.home_goals}` : `${l.is_home ? "vs" : "@"} ${l.opponent}`,
+          toi_str: l.toi_str || "—",
+          shots: fAgg.shots,
+          xg: fAgg.xg,
+          goals: fAgg.goals,
+          allStateXg,
+          teamXg,
+          val
+        };
+      });
+
+      // Weighted period average for reference line
+      let avgVal = null;
+      if (points.length > 0) {
+        if (skaterTrendMetric === "shots") avgVal = totShots / points.length;
+        else if (skaterTrendMetric === "xg") avgVal = totXg / points.length;
+        else if (skaterTrendMetric === "xg60") avgVal = totToi > 0 ? (totAllStateXg / totToi) * 60 : null;
+        else if (skaterTrendMetric === "xgPerShot") avgVal = totShots > 0 ? totXg / totShots : null;
+        else if (skaterTrendMetric === "teamShare") avgVal = totTeamXg > 0 ? (totXg / totTeamXg) * 100 : null;
+      }
+
+      // Context caption above chart
+      const contextEl = document.getElementById("skater-trends-context");
+      const scopeText = cfg.allStatesOnly
+        ? "ALL STATES · BASED ON TOTAL GAME TOI"
+        : (STATE_LABELS[stateFilter] || stateFilter);
+      const avgText = avgVal !== null
+        ? ` · AVG: ${fmtNum(avgVal, cfg.isInt ? 1 : cfg.digits)}${cfg.suffix}`
+        : "";
+      contextEl.textContent = `${scopeText}${avgText}`;
+
+      // Chart dimensions
+      const svgW = 760;
+      const svgH = 330;
+      const padL = 56;
+      const padR = 34;
+      const padT = 26;
+      const padB = 56;
+      const plotW = svgW - padL - padR;
+      const plotH = svgH - padT - padB;
+
+      if (points.length === 0) {
+        container.innerHTML = `
+          <svg viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" xmlns="http://www.w3.org/2000/svg">
+            <text x="${svgW / 2}" y="${svgH / 2}" text-anchor="middle" fill="#94a3b8" font-size="14">No games match current date filters</text>
+          </svg>
+        `;
+        return;
+      }
+
+      const validVals = points.map(p => p.val).filter(v => v !== null);
+      const rawMax = validVals.length ? Math.max(...validVals, avgVal || 0) : 0;
+      const { max: yMax, step: yStep } = computeNiceScale(rawMax, cfg.isInt);
+
+      const xForIdx = (i) => points.length === 1
+        ? padL + plotW / 2
+        : padL + (i / (points.length - 1)) * plotW;
+      const yForVal = (v) => padT + plotH - (Math.max(0, v) / yMax) * plotH;
+
+      const yTicks = [];
+      for (let v = 0; v <= yMax + yStep * 0.001; v += yStep) {
+        yTicks.push(Number(v.toFixed(6)));
+      }
+
+      const plottedCoords = points.map((p, i) => ({
+        idx: i,
+        p,
+        x: xForIdx(i),
+        y: p.val !== null ? yForVal(p.val) : null
+      }));
+
+      const validCoords = plottedCoords.filter(c => c.y !== null);
+      const linePath = validCoords.map((c, i) => `${i === 0 ? "M" : "L"} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(" ");
+      const areaPath = validCoords.length >= 2
+        ? `${linePath} L ${validCoords[validCoords.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${validCoords[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`
+        : "";
+
+      const labelStep = points.length <= 10 ? 1 : Math.ceil(points.length / 10);
+      const showPointValues = points.length <= 14;
+
+      let svg = `
+        <svg viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="trend-area-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#33058D" stop-opacity="0.16" />
+              <stop offset="100%" stop-color="#33058D" stop-opacity="0.01" />
+            </linearGradient>
+          </defs>
+
+          <!-- Gridlines & Y-Axis Ticks -->
+          ${yTicks.map(v => {
+            const y = yForVal(v);
+            const tickText = `${fmtNum(v, cfg.digits)}${cfg.suffix}`;
+            return `
+              <line x1="${padL}" y1="${y}" x2="${svgW - padR}" y2="${y}"
+                    stroke="${v === 0 ? "#cbd5e1" : "#e2e8f0"}" stroke-width="${v === 0 ? 1.5 : 1}" />
+              <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" font-weight="600" fill="#64748b">
+                ${tickText}
+              </text>
+            `;
+          }).join("")}
+
+          <!-- Average Reference Line -->
+          ${avgVal !== null ? `
+            <line x1="${padL}" y1="${yForVal(avgVal)}" x2="${svgW - padR}" y2="${yForVal(avgVal)}"
+                  stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5 4" />
+            <text x="${svgW - padR + 4}" y="${yForVal(avgVal) + 3.5}" font-size="9.5" font-weight="700" fill="#64748b">
+              AVG
+            </text>
+          ` : ""}
+
+          <!-- Area Fill & Trend Line -->
+          ${areaPath ? `<path d="${areaPath}" fill="url(#trend-area-grad)" />` : ""}
+          ${validCoords.length >= 2 ? `
+            <path d="${linePath}" fill="none" stroke="#33058D" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" />
+          ` : ""}
+
+          <!-- X-Axis Game Labels -->
+          ${plottedCoords.map((c, i) => {
+            const isHighlighted = selectedGameId !== "ALL" && Number(selectedGameId) === c.p.game_id;
+            const showLabel = i % labelStep === 0 || i === points.length - 1 || isHighlighted;
+            if (!showLabel) return "";
+            return `
+              <line x1="${c.x}" y1="${padT + plotH}" x2="${c.x}" y2="${padT + plotH + 5}" stroke="#cbd5e1" stroke-width="1.2" />
+              <text x="${c.x}" y="${padT + plotH + 19}" text-anchor="middle" font-size="10" font-weight="${isHighlighted ? 700 : 600}"
+                    fill="${isHighlighted ? "#33058D" : "#475569"}">
+                ${fmtShortDate(c.p.date)}
+              </text>
+              <text x="${c.x}" y="${padT + plotH + 33}" text-anchor="middle" font-size="9.5" font-weight="600"
+                    fill="${isHighlighted ? "#33058D" : "#94a3b8"}">
+                ${c.p.oppLabel}
+              </text>
+            `;
+          }).join("")}
+
+          <!-- Data Points -->
+          ${plottedCoords.map((c) => {
+            if (c.y === null) return "";
+            const isHighlighted = selectedGameId !== "ALL" && Number(selectedGameId) === c.p.game_id;
+            const valLabel = `${fmtNum(c.p.val, cfg.digits)}${cfg.suffix}`;
+            return `
+              ${isHighlighted ? `<circle cx="${c.x}" cy="${c.y}" r="9.5" fill="#33058D" fill-opacity="0.16" />` : ""}
+              <circle class="trend-point" data-idx="${c.idx}"
+                      cx="${c.x}" cy="${c.y}" r="${isHighlighted ? 6 : 4.8}"
+                      fill="${isHighlighted ? "#dc2626" : "#33058D"}"
+                      stroke="#ffffff" stroke-width="2" />
+              ${showPointValues ? `
+                <text x="${c.x}" y="${c.y - 10}" text-anchor="middle" font-size="10" font-weight="700" fill="#1e293b"
+                      paint-order="stroke" stroke="#ffffff" stroke-width="3">
+                  ${valLabel}
+                </text>
+              ` : ""}
+            `;
+          }).join("")}
+
+          ${validCoords.length === 0 ? `
+            <text x="${padL + plotW / 2}" y="${padT + plotH / 2}" text-anchor="middle" fill="#94a3b8" font-size="13">
+              No qualifying shots for this metric under current filters
+            </text>
+          ` : ""}
+        </svg>
+      `;
+
+      container.innerHTML = svg;
+      bindTrendTooltips(container, points, cfg);
+    }
+
+    function bindTrendTooltips(container, points, cfg) {
+      const tooltip = document.getElementById("tooltip");
+
+      container.querySelectorAll(".trend-point").forEach(el => {
+        el.addEventListener("mouseenter", (e) => {
+          const p = points[Number(el.dataset.idx)];
+          if (!p) return;
+
+          const valStr = `${fmtNum(p.val, cfg.digits)}${cfg.suffix}`;
+          const extraLine = skaterTrendMetric === "teamShare"
+            ? `Skater xG: ${fmtNum(p.xg, 2)} · Team xG: ${fmtNum(p.teamXg, 2)}`
+            : skaterTrendMetric === "xg60"
+              ? `All-State xG: ${fmtNum(p.allStateXg, 2)} · TOI: ${p.toi_str}`
+              : `Shots: ${p.shots} · xG: ${fmtNum(p.xg, 2)} · TOI: ${p.toi_str}`;
+
+          tooltip.innerHTML = `
+            <div class="tt-title">${p.date} · ${p.matchupStr}</div>
+            <div><strong>${cfg.label}:</strong> <span class="tt-xg">${valStr}</span></div>
+            <div style="color:#cbd5e1;margin-top:2px;">${extraLine}</div>
+          `;
+          tooltip.style.opacity = "1";
+          moveTooltip(e);
+        });
+
+        el.addEventListener("mousemove", moveTooltip);
+        el.addEventListener("mouseleave", () => {
+          tooltip.style.opacity = "0";
+        });
+
+        // Clicking a point toggles highlighting/filtering to that game
+        el.addEventListener("click", () => {
+          const p = points[Number(el.dataset.idx)];
+          if (!p) return;
+          selectedSkaterGameId = Number(selectedSkaterGameId) === p.game_id ? "ALL" : p.game_id;
+          populateSkaterGames();
+          renderSkaterTab();
+        });
+      });
+    }
+
+    // =========================================================================
+    // SVG RENDERER 3: BULLSEYE PLOT (Net at Center, 10 ft Rings)
+    // =========================================================================
+    function renderBullseyePlot(container, shotsFor, shotsAgainst, { teamCode, oppLabel, showLabels = false }) {
+      const maxFtX = 72;
+      const maxFtY = 52;
+      const scale = 6.2;
+      const padX = 20;
+      const padY = 34;
+
+      const plotW = maxFtX * 2 * scale;
+      const plotH = maxFtY * 2 * scale;
+      const svgW = plotW + padX * 2;
+      const svgH = plotH + padY * 2;
+
+      const cx0 = svgW / 2;
+      const cy0 = svgH / 2;
+
+      const mapBX = (bx) => cx0 + Math.max(-68, Math.min(68, bx)) * scale;
+      const mapBY = (by) => cy0 + Math.max(-48, Math.min(48, by)) * scale;
+
+      const rings = [10, 20, 30, 40, 50, 60];
+
+      let svg = `
+        <svg viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" xmlns="http://www.w3.org/2000/svg">
+          <rect x="${padX}" y="${padY}" width="${plotW}" height="${plotH}" rx="10"
+                fill="#fdfeff" stroke="#e2e8f0" stroke-width="1.5" />
+
+          <text x="${padX + 14}" y="${padY - 12}" font-size="12" font-weight="700" fill="#2563eb">
+            ${teamCode} SHOTS FOR →
+          </text>
+          <text x="${svgW - padX - 14}" y="${padY - 12}" text-anchor="end" font-size="12" font-weight="700" fill="#ea580c">
+            ← ${oppLabel.toUpperCase()} SHOTS AGAINST
+          </text>
+
+          <line x1="${padX}" y1="${cy0}" x2="${svgW - padX}" y2="${cy0}"
+                stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 4" />
+          <line x1="${cx0}" y1="${padY}" x2="${cx0}" y2="${svgH - padY}"
+                stroke="#cbd5e1" stroke-width="1.5" />
+
+          ${rings.map(rFt => {
+            const rPx = rFt * scale;
+            const ringClip = rPx <= maxFtY * scale;
+            return `
+              <circle cx="${cx0}" cy="${cy0}" r="${rPx}"
+                      fill="none" stroke="${rFt === 20 ? '#cbd5e1' : '#e2e8f0'}"
+                      stroke-width="${rFt === 20 ? 1.5 : 1}" stroke-dasharray="${rFt % 20 === 0 ? '' : '3 3'}" />
+              ${ringClip ? `
+                <text x="${cx0 + 4}" y="${cy0 - rPx + 11}" font-size="10" font-weight="600" fill="#94a3b8">${rFt} ft</text>
+              ` : `
+                <text x="${cx0 - rPx + 4}" y="${cy0 - 5}" font-size="10" font-weight="600" fill="#94a3b8">${rFt}'</text>
+                <text x="${cx0 + rPx - 4}" y="${cy0 - 5}" text-anchor="end" font-size="10" font-weight="600" fill="#94a3b8">${rFt}'</text>
+              `}
+            `;
+          }).join("")}
+
+          <circle cx="${cx0}" cy="${cy0}" r="6" fill="#0f172a" />
+          <text x="${cx0}" y="${cy0 + 18}" text-anchor="middle" font-size="9" font-weight="700" fill="#475569">NET</text>
+      `;
+
+      const combined = [
+        ...shotsFor.map(s => ({
+          ...s,
+          _side: "for",
+          _bx: s.x_location - 89,
+          _by: s.y_location
+        })),
+        ...shotsAgainst.map(s => ({
+          ...s,
+          _side: "against",
+          _bx: 89 - s.x_location,
+          _by: -s.y_location
+        }))
+      ].sort((a, b) => (a.event === "goal" ? 1 : 0) - (b.event === "goal" ? 1 : 0));
+
+      combined.forEach((s, idx) => {
+        const cx = mapBX(s._bx);
+        const cy = mapBY(s._by);
+        const r = shotRadiusCompact(s.xg);
+        const isGoal = s.event === "goal";
+        const isFor = s._side === "for";
+
+        if (isGoal) {
+          const d = r * 1.15;
+          const fill = isFor ? "#9333ea" : "#dc2626";
+          const stroke = isFor ? "#581c87" : "#7f1d1d";
+          svg += `
+            <polygon class="shot-point" data-idx="${idx}"
+              points="${cx},${cy - d} ${cx + d},${cy} ${cx},${cy + d} ${cx - d},${cy}"
+              fill="${fill}" fill-opacity="0.92" stroke="${stroke}" stroke-width="1.5" />
+          `;
+        } else {
+          const color = isFor ? "#2563eb" : "#ea580c";
+          svg += `
+            <circle class="shot-point" data-idx="${idx}"
+              cx="${cx}" cy="${cy}" r="${r}"
+              fill="${color}" fill-opacity="0.24" stroke="${color}" stroke-width="1.5" />
+          `;
+        }
+
+        if (showLabels) {
+          svg += `<text class="xg-label-outside" x="${cx + r + 3}" y="${cy + 3}">${fmtNum(s.xg, 2)}</text>`;
+        }
+      });
+
+      if (combined.length === 0) {
+        svg += `<text x="${cx0}" y="${cy0 - 26}" text-anchor="middle" fill="#94a3b8" font-size="14">No shots match current filters</text>`;
+      }
+
+      svg += `</svg>`;
+      container.innerHTML = svg;
+      bindShotTooltips(container, combined);
+    }
+
+    // =========================================================================
+    // Tooltip Handling
+    // =========================================================================
+    function bindShotTooltips(container, shots) {
+      const tooltip = document.getElementById("tooltip");
+      const isSkaterRink = container.id === "skater-rink-container";
+
+      container.querySelectorAll(".shot-point").forEach(el => {
+        el.addEventListener("mouseenter", (e) => {
+          const s = shots[Number(el.dataset.idx)];
+          if (!s) return;
+
+          if (isSkaterRink) {
+            const shotType = s.shot_type && s.shot_type !== "Default" ? s.shot_type : "N/A";
+            tooltip.innerHTML = `
+              <div class="tt-title">${s.away_team} @ ${s.home_team}</div>
+              <div>${fmtNum(s.distance, 1)} ft · ${fmtNum(s.angle, 0)}°</div>
+              <div>${s.strength_state} · ${shotType}</div>
+            `;
+          } else {
+            const tags = [
+              s.strength_state,
+              s.shot_type && s.shot_type !== "Default" ? s.shot_type : null,
+              s.rebound === 1 ? "Rebound" : null,
+              s.rush === 1 ? "Rush" : null
+            ].filter(Boolean).join(" · ");
+
+            tooltip.innerHTML = `
+              <div class="tt-title">${s.shooter} (${s.event_team})</div>
+              <div>
+                <span class="${s.event === "goal" ? "tt-goal" : ""}">${s.event === "goal" ? "GOAL" : "Shot"}</span>
+                · <span class="tt-xg">${fmtNum(s.xg, 3)} xG</span>
+              </div>
+              <div>P${s.period} ${fmtClock(s.period_seconds)} · ${fmtNum(s.distance, 1)} ft · ${fmtNum(s.angle, 0)}°</div>
+              <div>${tags}</div>
+              <div style="color:#94a3b8;margin-top:2px;">${s.date} · ${s.away_team} @ ${s.home_team}</div>
+            `;
+          }
+
+          tooltip.style.opacity = "1";
+          moveTooltip(e);
+        });
+
+        el.addEventListener("mousemove", moveTooltip);
+        el.addEventListener("mouseleave", () => {
+          tooltip.style.opacity = "0";
+        });
+      });
+    }
+
+    function moveTooltip(e) {
+      const tooltip = document.getElementById("tooltip");
+      const offset = 14;
+      let left = e.clientX + offset;
+      let top = e.clientY + offset;
+
+      if (left + 250 > window.innerWidth) left = e.clientX - 250;
+      if (top + 130 > window.innerHeight) top = e.clientY - 130;
+
+      tooltip.style.left = `${left}px`;
+      tooltip.style.top = `${top}px`;
+    }
+
+    // Kick off
+    init();
+  </script>
+</body>
+</html>
