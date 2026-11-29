@@ -1368,6 +1368,15 @@
       PP:  "POWER PLAY",
       SH:  "SHORTHANDED"
     };
+    
+    const SHOT_FILTER_LABELS = {
+      ALL:     "ALL SHOTS",
+      HD:      "HIGH DANGER",
+      QUALITY: "QUALITY (PWHL)",
+      REBOUND: "REBOUNDS",
+      RUSH:    "RUSH SHOTS",
+      GOALS:   "GOALS ONLY"
+    };
 
     const TEAM_NAMES = {
       BOS: "Boston Fleet",
@@ -1569,9 +1578,8 @@
 
     function renderHeaderMeta() {
       const updated = METADATA?.last_updated_utc
-        ? new Date(METADATA.last_updated_utc).toLocaleString(undefined, {
-            year: "numeric", month: "short", day: "numeric",
-            hour: "2-digit", minute: "2-digit"
+        ? new Date(METADATA.last_updated_utc).toLocaleDateString(undefined, {
+            year: "numeric", month: "short", day: "numeric"
           })
         : "Unknown";
       document.getElementById("meta-line").textContent = `Data By 18 Skaters · Updated ${updated}`;
@@ -1939,7 +1947,7 @@
       const hdShots = filteredShots.filter(s => s.xg >= HIGH_DANGER_XG).length;
       const gMinusXg = pbpGoals - totalXg;
 
-      const selectedStateHeading = `Selected Game State · ${STATE_LABELS[stateFilter] || stateFilter}`;
+      const selectedStateHeading = `${STATE_LABELS[stateFilter] || stateFilter} · ${SHOT_FILTER_LABELS[dangerFilter] || dangerFilter}`;
 
       document.getElementById("skater-stats").innerHTML = `
         <div class="stats-group">
@@ -2604,7 +2612,7 @@
       const contextEl = document.getElementById("skater-trends-context");
       const scopeText = cfg.allStatesOnly
         ? "ALL STATES · BASED ON TOTAL GAME TOI"
-        : (STATE_LABELS[stateFilter] || stateFilter);
+        : `${STATE_LABELS[stateFilter] || stateFilter} · ${SHOT_FILTER_LABELS[dangerFilter] || dangerFilter}`;
       const avgText = avgVal !== null
         ? ` · AVG: ${fmtNum(avgVal, cfg.isInt ? 1 : cfg.digits)}${cfg.suffix}`
         : "";
