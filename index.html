@@ -17,12 +17,14 @@
       --primary-light: #f3f0ff;
       --primary-ring: rgba(51, 5, 141, 0.14);
       --primary-border-soft: #d8c8f8;
-      --shot-blue: #2563eb;
-      --shot-blue-stroke: #1d4ed8;
-      --goal-red: #dc2626;
-      --goal-red-stroke: #991b1b;
-      --opp: #ea580c;
+      --team-shot: #33058D;
+      --team-shot-stroke: #220360;
+      --team-goal: #facc15;
+      --team-goal-stroke: #a16207;
+      --opp-shot: #2563eb;
+      --opp-shot-stroke: #1d4ed8;
       --opp-goal: #dc2626;
+      --opp-goal-stroke: #991b1b;
       --radius: 8px;
     }
 
@@ -96,34 +98,38 @@
 
     /* Tabs */
     .tabs {
-      display: flex;
-      gap: 6px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       margin-bottom: 20px;
-      border-bottom: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface);
     }
 
     .tab-btn {
-      background: none;
+      width: 100%;
+      background: transparent;
       border: none;
-      border-bottom: 2px solid transparent;
-      padding: 10px 18px;
-      font-size: 0.9rem;
+      padding: 12px 18px;
+      font-family: inherit;
+      font-size: 0.92rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--text-muted);
       cursor: pointer;
-      transition: color 0.15s, border-color 0.15s;
-      margin-bottom: -1px;
+      transition: background-color 0.15s, color 0.15s;
     }
 
-    .tab-btn:hover {
+    .tab-btn:hover:not(.active) {
       color: var(--primary);
+      background: var(--primary-light);
     }
 
     .tab-btn.active {
-      color: var(--primary);
-      border-bottom-color: var(--primary);
+      background: var(--primary);
+      color: #ffffff;
     }
 
     .tab-panel {
@@ -226,20 +232,6 @@
       box-shadow: 0 0 0 2px var(--primary-ring);
     }
 
-    .checkbox-label {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      height: 36px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      color: var(--text);
-      cursor: pointer;
-      user-select: none;
-    }
-
     .btn-secondary {
       height: 36px;
       padding: 0 14px;
@@ -261,7 +253,7 @@
       box-shadow: 0 0 0 2px var(--primary-ring);
     }
 
-    /* Custom Dropdowns (Skater & Game) — Centered & All Caps */
+    /* Custom Dropdowns (Skater, Team, Opponent, Game) — Centered & All Caps */
     .custom-select {
       position: relative;
       width: 100%;
@@ -322,7 +314,8 @@
       gap: 8px;
     }
 
-    .trigger-content span.skater-name {
+    .trigger-content span.skater-name,
+    .trigger-content span.entity-name {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -331,6 +324,13 @@
     .dropdown-logo {
       width: 36px;
       height: 36px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .dropdown-logo-sm {
+      width: 22px;
+      height: 22px;
       object-fit: contain;
       flex-shrink: 0;
     }
@@ -426,7 +426,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 12px;
+      gap: 10px;
       min-width: 0;
     }
 
@@ -542,8 +542,8 @@
     }
 
     .team-logo-lg {
-      width: 60px;
-      height: 60px;
+      width: 68px;
+      height: 68px;
       object-fit: contain;
       flex-shrink: 0;
     }
@@ -561,13 +561,17 @@
       margin-top: 3px;
     }
 
-    /* Split Stat Groups (Skaters Tab) */
+    /* Split Stat Groups (Skaters Tab) & Team Stat Group */
     .stats-split {
       display: grid;
       grid-template-columns: 4fr 2fr;
       gap: 16px;
       margin-bottom: 20px;
       align-items: start;
+    }
+
+    .stats-single {
+      margin-bottom: 20px;
     }
 
     .stats-group {
@@ -604,12 +608,10 @@
       gap: 10px;
     }
 
-    /* Standard Stat Grid (Teams Tab) */
-    .stats-grid {
+    .stats-grid-6 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      grid-template-columns: repeat(6, 1fr);
       gap: 10px;
-      margin-bottom: 22px;
     }
 
     .stat-card {
@@ -647,19 +649,29 @@
       margin-top: 2px;
     }
 
-    /* Skater Plot Mode Toggle & Trend Metric Selector */
-    .skater-plot-toggle {
+    /* Plot Mode Toggle (Skaters & Teams) & Trend Metric Selector */
+    .plot-toggle-wrap {
       display: flex;
-      justify-content: center;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
       margin-bottom: 14px;
     }
 
-    .skater-plot-toggle .segmented {
+    .plot-toggle-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .plot-toggle-wrap .segmented {
       height: 40px;
       padding: 3px;
     }
 
-    .skater-plot-toggle .segmented button {
+    .plot-toggle-wrap .segmented button {
       padding: 0 18px;
       font-size: 0.82rem;
       font-weight: 700;
@@ -743,14 +755,10 @@
       justify-content: center;
     }
 
-    .viz-header h3 {
-      font-size: 0.98rem;
-      font-weight: 700;
-    }
-
     .legend {
       display: flex;
       flex-wrap: wrap;
+      justify-content: center;
       gap: 16px;
       font-size: 0.78rem;
       font-weight: 600;
@@ -769,11 +777,19 @@
       gap: 6px;
     }
 
+    .legend-logo {
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
     .legend-dot {
       width: 11px;
       height: 11px;
       border-radius: 50%;
       display: inline-block;
+      flex-shrink: 0;
     }
 
     .legend-diamond {
@@ -781,6 +797,43 @@
       height: 10px;
       transform: rotate(45deg);
       display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* Team Plot Directional Side Headers (Logos + Arrows) */
+    .bullseye-side-headers {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 890px;
+      margin: 0 auto 6px;
+      padding: 0 8px;
+      gap: 12px;
+    }
+
+    .side-header {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .side-header.side-for {
+      color: var(--team-shot);
+    }
+
+    .side-header.side-against {
+      color: var(--opp-shot);
+    }
+
+    .side-logo {
+      width: 26px;
+      height: 26px;
+      object-fit: contain;
+      flex-shrink: 0;
     }
 
     .svg-container {
@@ -819,23 +872,11 @@
       stroke-width: 1.8px;
       stroke-linejoin: round;
     }
-    
+
     .xg-label-inside.goal-label {
       fill: #0f172a;
       stroke: rgba(255, 255, 255, 0.55);
       stroke-width: 1.2px;
-    }
-
-    .xg-label-outside {
-      font-size: 9px;
-      font-weight: 600;
-      fill: #334155;
-      pointer-events: none;
-      font-variant-numeric: tabular-nums;
-      paint-order: stroke;
-      stroke: #ffffff;
-      stroke-width: 3px;
-      stroke-linejoin: round;
     }
 
     .xg-exclusion-note {
@@ -921,13 +962,32 @@
       z-index: 1000;
       opacity: 0;
       transition: opacity 0.1s;
-      max-width: 240px;
+      max-width: 260px;
     }
 
     #tooltip .tt-title {
       font-weight: 700;
       margin-bottom: 2px;
       font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #tooltip .tt-logo {
+      width: 16px;
+      height: 16px;
+      object-fit: contain;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
+    #tooltip .tt-matchup {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #cbd5e1;
+      margin-top: 3px;
     }
 
     #tooltip .tt-xg {
@@ -936,7 +996,7 @@
     }
 
     #tooltip .tt-goal {
-      color: #fca5a5;
+      color: #fde047;
       font-weight: 700;
     }
 
@@ -962,6 +1022,12 @@
     }
 
     /* Tablet & Mobile Optimizations */
+    @media (max-width: 900px) {
+      .stats-grid-6 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
     @media (max-width: 820px) {
       .stats-split {
         grid-template-columns: 1fr;
@@ -1013,7 +1079,7 @@
         flex: 1 1 100%;
       }
 
-      .stats-grid {
+      .stats-grid-6 {
         grid-template-columns: repeat(2, 1fr);
         gap: 8px;
       }
@@ -1041,6 +1107,11 @@
         height: 50px;
       }
 
+      .team-logo-lg {
+        width: 56px;
+        height: 56px;
+      }
+
       .dropdown-logo {
         width: 30px;
         height: 30px;
@@ -1058,7 +1129,7 @@
         padding: 12px;
       }
 
-      .skater-plot-toggle .segmented button {
+      .plot-toggle-wrap .segmented button {
         padding: 0 12px;
         font-size: 0.76rem;
       }
@@ -1067,6 +1138,16 @@
         height: 32px;
         padding: 0 10px;
         font-size: 0.72rem;
+      }
+
+      .side-header {
+        font-size: 0.7rem;
+        gap: 5px;
+      }
+
+      .side-logo {
+        width: 21px;
+        height: 21px;
       }
 
       th, td {
@@ -1194,7 +1275,7 @@
         <div class="stats-split" id="skater-stats"></div>
 
         <!-- Main Plot Mode Toggle -->
-        <div class="skater-plot-toggle">
+        <div class="plot-toggle-wrap">
           <div class="segmented" id="skater-viz-mode">
             <button type="button" data-mode="locations" class="active">SHOT LOCATIONS</button>
             <button type="button" data-mode="trends">SHOT TRENDS</button>
@@ -1263,34 +1344,41 @@
       <!-- ================= TEAMS TAB ================= -->
       <section id="tab-teams" class="tab-panel">
         <div class="controls-card">
+          <!-- Row 1: Prominent Select Team -->
           <div class="controls-row">
-            <div class="control-group">
-              <label for="team-select">TEAM</label>
-              <select id="team-select"></select>
-            </div>
-            <div class="control-group compact">
-              <label>PLOT VIEW</label>
-              <div class="segmented" id="team-viz-mode">
-                <button type="button" data-mode="bullseye" class="active">BULLSEYE PLOT</button>
-                <button type="button" data-mode="rink">HALF-RINK</button>
+            <div class="control-group full prominent">
+              <label>SELECT TEAM</label>
+              <div class="custom-select" id="team-dropdown">
+                <button type="button" class="custom-select-trigger" id="team-trigger" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="trigger-content" id="team-trigger-content">SELECT A TEAM…</span>
+                  <svg class="chevron" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                  </svg>
+                </button>
+                <div class="custom-select-menu">
+                  <div class="custom-select-options" id="team-options" role="listbox"></div>
+                </div>
               </div>
-            </div>
-            <div class="control-group">
-              <label for="team-opponent">OPPONENT</label>
-              <select id="team-opponent"></select>
-            </div>
-            <div class="control-group">
-              <label for="team-state">TEAM GAME STATE</label>
-              <select id="team-state">
-                <option value="ALL">ALL STATES</option>
-                <option value="EV">EVEN STRENGTH</option>
-                <option value="PP">TEAM POWER PLAY</option>
-                <option value="PK">TEAM PENALTY KILL</option>
-              </select>
             </div>
           </div>
 
+          <!-- Row 2: Opponent, Game, and Date Filters -->
           <div class="controls-row">
+            <div class="control-group wide mobile-full">
+              <label>OPPONENT</label>
+              <div class="custom-select compact-select" id="team-opponent-dropdown">
+                <button type="button" class="custom-select-trigger" id="team-opponent-trigger" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="trigger-content" id="team-opponent-trigger-content">ALL OPPONENTS</span>
+                  <svg class="chevron" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                  </svg>
+                </button>
+                <div class="custom-select-menu">
+                  <div class="custom-select-options" id="team-opponent-options" role="listbox"></div>
+                </div>
+              </div>
+            </div>
+
             <div class="control-group wide mobile-full">
               <label>GAME</label>
               <div class="custom-select compact-select" id="team-game-dropdown">
@@ -1305,6 +1393,32 @@
                 </div>
               </div>
             </div>
+
+            <div class="control-group">
+              <label for="team-date-from">DATE FROM</label>
+              <input type="date" id="team-date-from" />
+            </div>
+            <div class="control-group">
+              <label for="team-date-to">DATE TO</label>
+              <input type="date" id="team-date-to" />
+            </div>
+            <div class="control-group compact">
+              <label>&nbsp;</label>
+              <button class="btn-secondary" id="team-reset">RESET</button>
+            </div>
+          </div>
+
+          <!-- Row 3: Game State and Shot Filter -->
+          <div class="controls-row">
+            <div class="control-group">
+              <label for="team-state">TEAM GAME STATE</label>
+              <select id="team-state">
+                <option value="ALL">ALL STATES</option>
+                <option value="EV">EVEN STRENGTH</option>
+                <option value="PP">TEAM POWER PLAY</option>
+                <option value="PK">TEAM PENALTY KILL</option>
+              </select>
+            </div>
             <div class="control-group">
               <label for="team-danger">SHOT FILTER</label>
               <select id="team-danger">
@@ -1316,36 +1430,28 @@
                 <option value="GOALS">GOALS ONLY</option>
               </select>
             </div>
-            <div class="control-group">
-              <label for="team-date-from">DATE FROM</label>
-              <input type="date" id="team-date-from" />
-            </div>
-            <div class="control-group">
-              <label for="team-date-to">DATE TO</label>
-              <input type="date" id="team-date-to" />
-            </div>
-            <div class="control-group compact">
-              <label>&nbsp;</label>
-              <label class="checkbox-label">
-                <input type="checkbox" id="team-show-labels" />
-                XG LABELS
-              </label>
-            </div>
-            <div class="control-group compact">
-              <label>&nbsp;</label>
-              <button class="btn-secondary" id="team-reset">RESET</button>
-            </div>
           </div>
         </div>
 
         <div class="entity-header" id="team-header"></div>
-        <div class="stats-grid" id="team-stats"></div>
+
+        <!-- Team Summary Stat Boxes with Dynamic State · Shot Header -->
+        <div class="stats-single" id="team-stats"></div>
+
+        <!-- Team Plot View Toggle -->
+        <div class="plot-toggle-wrap">
+          <div class="plot-toggle-label">PLOT VIEW</div>
+          <div class="segmented" id="team-viz-mode">
+            <button type="button" data-mode="bullseye" class="active">BULLSEYE</button>
+            <button type="button" data-mode="rink">FULL RINK</button>
+          </div>
+        </div>
 
         <div class="viz-card">
-          <div class="viz-header">
-            <h3 id="team-viz-title">Bullseye Plot</h3>
-            <div class="legend" id="team-viz-legend"></div>
+          <div class="viz-header centered">
+            <div class="legend all-caps" id="team-viz-legend"></div>
           </div>
+          <div class="bullseye-side-headers hidden" id="bullseye-side-headers"></div>
           <div class="svg-container" id="team-viz-container"></div>
           <p class="footnote" id="team-viz-footnote"></p>
           <p class="xg-exclusion-note">All xG data exclude empty nets, penalty shots, and shootouts.</p>
@@ -1362,13 +1468,23 @@
     // =========================================================================
     const HIGH_DANGER_XG = 0.13;
 
+    const PWHL_LOGO_URL =
+      "https://upload.wikimedia.org/wikipedia/commons/a/ad/Logo_of_the_Professional_Women%E2%80%99s_Hockey_League.svg";
+
     const STATE_LABELS = {
       ALL: "ALL STATES",
       EV:  "EVEN STRENGTH",
       PP:  "POWER PLAY",
       SH:  "SHORTHANDED"
     };
-    
+
+    const TEAM_STATE_LABELS = {
+      ALL: "ALL STATES",
+      EV:  "EVEN STRENGTH",
+      PP:  "TEAM POWER PLAY",
+      PK:  "TEAM PENALTY KILL"
+    };
+
     const SHOT_FILTER_LABELS = {
       ALL:     "ALL SHOTS",
       HD:      "HIGH DANGER",
@@ -1418,17 +1534,27 @@
       }
     }
 
+    function logoImgHtml(teamId, altText, className) {
+      if (teamId === "PWHL") {
+        return `<img class="${className}" src="${PWHL_LOGO_URL}" alt="${altText}" title="${altText}" />`;
+      }
+      return `<img class="${className}" src="${teamLogoUrl(teamId)}" alt="${altText}" title="${altText}"
+                   onerror="teamLogoFallback(this, ${teamId})" />`;
+    }
+
     // Renders: Visitor Logo | Visitor Score – Home Score | Home Logo
     function renderMatchupHtml(game) {
       if (!game) return "—";
+      const awayName = TEAM_NAMES[game.away_team] || game.away_team;
+      const homeName = TEAM_NAMES[game.home_team] || game.home_team;
       return `
         <span class="matchup-strip">
-          <img class="matchup-logo" src="${teamLogoUrl(game.away_team_id)}" alt="${game.away_team}" title="${game.away_team}"
+          <img class="matchup-logo" src="${teamLogoUrl(game.away_team_id)}" alt="${awayName}" title="${awayName}"
                onerror="teamLogoFallback(this, ${game.away_team_id})" />
           <span class="matchup-score">${game.away_goals}</span>
           <span class="matchup-sep">–</span>
           <span class="matchup-score">${game.home_goals}</span>
-          <img class="matchup-logo" src="${teamLogoUrl(game.home_team_id)}" alt="${game.home_team}" title="${game.home_team}"
+          <img class="matchup-logo" src="${teamLogoUrl(game.home_team_id)}" alt="${homeName}" title="${homeName}"
                onerror="teamLogoFallback(this, ${game.home_team_id})" />
         </span>
       `;
@@ -1463,10 +1589,6 @@
       return Math.max(9.5, Math.min(13.5, 8.8 + Math.sqrt(Math.max(0, xg)) * 7));
     }
 
-    function shotRadiusCompact(xg) {
-      return Math.max(3.5, Math.min(10.5, 3.2 + Math.sqrt(Math.max(0, xg)) * 10));
-    }
-
     function matchesShotFilter(shot, filterVal) {
       if (filterVal === "ALL") return true;
       if (filterVal === "HD") return shot.xg >= HIGH_DANGER_XG;
@@ -1499,10 +1621,12 @@
     let TEAMS = [];
     let selectedSkaterId = null;
     let selectedSkaterGameId = "ALL";
+    let selectedTeamId = null;
+    let selectedTeamOppId = "ALL";
     let selectedTeamGameId = "ALL";
     let skaterVizMode = "locations";   // "locations" | "trends"
     let skaterTrendMetric = "shots";   // "shots" | "xg" | "xg60" | "xgPerShot" | "teamShare"
-    let teamVizMode = "bullseye";
+    let teamVizMode = "bullseye";      // "bullseye" | "rink"
 
     // =========================================================================
     // Data Loading & Initialization
@@ -1529,6 +1653,7 @@
           ...s,
           game_id: Number(s.game_id),
           shooter_id: Number(s.shooter_id),
+          event_team_id: Number(s.event_team_id),
           xg: Number(s.xg) || 0,
           x_location: Number(s.x_location),
           y_location: Number(s.y_location),
@@ -1557,14 +1682,22 @@
         document.getElementById("loading-box").classList.add("hidden");
         document.getElementById("app-main").classList.remove("hidden");
 
-        // Initialize with highest-xG skater
+        // Initialize with highest-xG skater & first team alphabetically
         if (SKATERS.length > 0) {
           selectedSkaterId = SKATERS[0].player_id;
         }
+        if (TEAMS.length > 0) {
+          selectedTeamId = TEAMS[0].team_id;
+        }
+
         renderSkaterDropdownOptions("");
         updateSkaterTrigger();
         populateSkaterGames();
-        populateTeamDropdown();
+
+        renderTeamDropdownOptions();
+        updateTeamTrigger();
+        populateTeamOpponentsAndGames();
+
         renderSkaterTab();
         renderTeamTab();
       } catch (err) {
@@ -1638,13 +1771,21 @@
       const teamMap = new Map();
       for (const g of SCHEDULE) {
         if (!teamMap.has(g.home_team_id)) {
-          teamMap.set(g.home_team_id, { team_id: g.home_team_id, code: g.home_team });
+          teamMap.set(g.home_team_id, {
+            team_id: g.home_team_id,
+            code: g.home_team,
+            name: TEAM_NAMES[g.home_team] || g.home_team
+          });
         }
         if (!teamMap.has(g.away_team_id)) {
-          teamMap.set(g.away_team_id, { team_id: g.away_team_id, code: g.away_team });
+          teamMap.set(g.away_team_id, {
+            team_id: g.away_team_id,
+            code: g.away_team,
+            name: TEAM_NAMES[g.away_team] || g.away_team
+          });
         }
       }
-      TEAMS = Array.from(teamMap.values()).sort((a, b) => a.code.localeCompare(b.code));
+      TEAMS = Array.from(teamMap.values()).sort((a, b) => a.name.localeCompare(b.name));
     }
 
     function wireEvents() {
@@ -1686,6 +1827,24 @@
         closeAllDropdowns("skater-game-dropdown");
         const isOpen = skaterGameDropdown.classList.toggle("open");
         skaterGameTrigger.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      // Custom Team Dropdown
+      const teamDropdown = document.getElementById("team-dropdown");
+      const teamTrigger = document.getElementById("team-trigger");
+      teamTrigger.addEventListener("click", () => {
+        closeAllDropdowns("team-dropdown");
+        const isOpen = teamDropdown.classList.toggle("open");
+        teamTrigger.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      // Custom Team Opponent Dropdown
+      const teamOppDropdown = document.getElementById("team-opponent-dropdown");
+      const teamOppTrigger = document.getElementById("team-opponent-trigger");
+      teamOppTrigger.addEventListener("click", () => {
+        closeAllDropdowns("team-opponent-dropdown");
+        const isOpen = teamOppDropdown.classList.toggle("open");
+        teamOppTrigger.setAttribute("aria-expanded", String(isOpen));
       });
 
       // Custom Team Game Dropdown
@@ -1732,26 +1891,15 @@
         });
       });
 
-      // Team controls
-      document.getElementById("team-select").addEventListener("change", () => {
-        resetTeamFilters(false);
-        populateTeamOpponentsAndGames();
-        renderTeamTab();
-      });
-
-      document.getElementById("team-opponent").addEventListener("change", () => {
-        selectedTeamGameId = "ALL";
-        populateTeamGamesOnly();
-        renderTeamTab();
-      });
-
-      ["team-state", "team-danger", "team-date-from", "team-date-to", "team-show-labels"]
+      // Team filters
+      ["team-state", "team-danger", "team-date-from", "team-date-to"]
         .forEach(id => document.getElementById(id).addEventListener("change", renderTeamTab));
 
       document.getElementById("team-reset").addEventListener("click", () => {
         resetTeamFilters(true);
       });
 
+      // Team plot view toggle (Bullseye vs Half-Rink)
       document.querySelectorAll("#team-viz-mode button").forEach(btn => {
         btn.addEventListener("click", () => {
           document.querySelectorAll("#team-viz-mode button").forEach(b => b.classList.remove("active"));
@@ -1938,7 +2086,7 @@
       const allStateXg = allStateShotsInRange.reduce((acc, s) => acc + s.xg, 0);
       const allStateXgPer60 = totalToiMin > 0 ? (allStateXg / totalToiMin) * 60 : 0;
 
-      // Dynamic (Selected Game State / Shot Filter) metrics
+      // Dynamic (Selected Game State / Shot Filter) metrics — strictly from PBP
       const pbpShots = filteredShots.length;
       const pbpGoals = filteredShots.filter(s => s.event === "goal").length;
       const totalXg = filteredShots.reduce((acc, s) => acc + s.xg, 0);
@@ -2079,46 +2227,121 @@
     // =========================================================================
     // TEAMS TAB LOGIC
     // =========================================================================
-    function populateTeamDropdown() {
-      const sel = document.getElementById("team-select");
-      sel.innerHTML = TEAMS.map(t =>
-        `<option value="${t.team_id}">${t.code} — ${TEAM_NAMES[t.code] || t.code}</option>`
-      ).join("");
-      populateTeamOpponentsAndGames();
+    function renderTeamDropdownOptions() {
+      const container = document.getElementById("team-options");
+      container.innerHTML = TEAMS.map(t => `
+        <div class="custom-select-option ${t.team_id === selectedTeamId ? "selected" : ""}"
+             data-team-id="${t.team_id}" role="option">
+          <span class="option-left">
+            <img class="dropdown-logo" src="${teamLogoUrl(t.team_id)}" alt="${t.name}"
+                 onerror="teamLogoFallback(this, ${t.team_id})" />
+            <span>${t.name}</span>
+          </span>
+        </div>
+      `).join("");
+
+      container.querySelectorAll(".custom-select-option").forEach(opt => {
+        opt.addEventListener("click", () => {
+          selectedTeamId = Number(opt.dataset.teamId);
+          closeAllDropdowns();
+          renderTeamDropdownOptions();
+          updateTeamTrigger();
+          resetTeamFilters(false);
+          populateTeamOpponentsAndGames();
+          renderTeamTab();
+        });
+      });
+    }
+
+    function updateTeamTrigger() {
+      const t = TEAMS.find(team => team.team_id === selectedTeamId);
+      if (!t) return;
+      document.getElementById("team-trigger-content").innerHTML = `
+        <img class="dropdown-logo" src="${teamLogoUrl(t.team_id)}" alt="${t.name}"
+             onerror="teamLogoFallback(this, ${t.team_id})" />
+        <span class="entity-name">${t.name}</span>
+      `;
     }
 
     function populateTeamOpponentsAndGames() {
-      const teamId = Number(document.getElementById("team-select").value);
-      const teamGames = SCHEDULE.filter(g => g.home_team_id === teamId || g.away_team_id === teamId);
+      const teamGames = SCHEDULE.filter(g => g.home_team_id === selectedTeamId || g.away_team_id === selectedTeamId);
 
       const oppMap = new Map();
       for (const g of teamGames) {
-        const oppId = g.home_team_id === teamId ? g.away_team_id : g.home_team_id;
-        const oppCode = g.home_team_id === teamId ? g.away_team : g.home_team;
-        oppMap.set(oppId, oppCode);
+        const oppId = g.home_team_id === selectedTeamId ? g.away_team_id : g.home_team_id;
+        const oppCode = g.home_team_id === selectedTeamId ? g.away_team : g.home_team;
+        oppMap.set(oppId, {
+          team_id: oppId,
+          code: oppCode,
+          name: TEAM_NAMES[oppCode] || oppCode
+        });
       }
 
-      const oppSel = document.getElementById("team-opponent");
-      oppSel.innerHTML = `<option value="ALL">ALL OPPONENTS</option>` +
-        Array.from(oppMap.entries())
-          .sort((a, b) => a[1].localeCompare(b[1]))
-          .map(([id, code]) => `<option value="${id}">${code} — ${TEAM_NAMES[code] || code}</option>`)
-          .join("");
+      const opponents = Array.from(oppMap.values()).sort((a, b) => a.name.localeCompare(b.name));
+      const container = document.getElementById("team-opponent-options");
 
-      selectedTeamGameId = "ALL";
+      container.innerHTML = `
+        <div class="custom-select-option ${selectedTeamOppId === "ALL" ? "selected" : ""}" data-opp-id="ALL" role="option">
+          <span class="option-left">
+            <img class="dropdown-logo-sm" src="${PWHL_LOGO_URL}" alt="PWHL" />
+            <span>ALL OPPONENTS</span>
+          </span>
+        </div>
+      ` + opponents.map(opp => `
+        <div class="custom-select-option ${Number(selectedTeamOppId) === opp.team_id ? "selected" : ""}" data-opp-id="${opp.team_id}" role="option">
+          <span class="option-left">
+            <img class="dropdown-logo-sm" src="${teamLogoUrl(opp.team_id)}" alt="${opp.name}"
+                 onerror="teamLogoFallback(this, ${opp.team_id})" />
+            <span>${opp.name}</span>
+          </span>
+        </div>
+      `).join("");
+
+      container.querySelectorAll(".custom-select-option").forEach(opt => {
+        opt.addEventListener("click", () => {
+          selectedTeamOppId = opt.dataset.oppId === "ALL" ? "ALL" : Number(opt.dataset.oppId);
+          selectedTeamGameId = "ALL";
+          closeAllDropdowns();
+          populateTeamOpponentsAndGames();
+          renderTeamTab();
+        });
+      });
+
+      updateTeamOppTrigger();
       populateTeamGamesOnly();
     }
 
-    function populateTeamGamesOnly() {
-      const teamId = Number(document.getElementById("team-select").value);
-      const oppVal = document.getElementById("team-opponent").value;
+    function updateTeamOppTrigger() {
+      const target = document.getElementById("team-opponent-trigger-content");
+      if (selectedTeamOppId === "ALL") {
+        target.innerHTML = `
+          <img class="dropdown-logo-sm" src="${PWHL_LOGO_URL}" alt="PWHL" />
+          <span class="entity-name">ALL OPPONENTS</span>
+        `;
+        return;
+      }
+      const oppObj = TEAMS.find(t => t.team_id === Number(selectedTeamOppId));
+      if (!oppObj) {
+        target.innerHTML = `
+          <img class="dropdown-logo-sm" src="${PWHL_LOGO_URL}" alt="PWHL" />
+          <span class="entity-name">ALL OPPONENTS</span>
+        `;
+        return;
+      }
+      target.innerHTML = `
+        <img class="dropdown-logo-sm" src="${teamLogoUrl(oppObj.team_id)}" alt="${oppObj.name}"
+             onerror="teamLogoFallback(this, ${oppObj.team_id})" />
+        <span class="entity-name">${oppObj.name}</span>
+      `;
+    }
 
+    function populateTeamGamesOnly() {
       const teamGames = SCHEDULE
         .filter(g => {
-          const involvesTeam = g.home_team_id === teamId || g.away_team_id === teamId;
+          const involvesTeam = g.home_team_id === selectedTeamId || g.away_team_id === selectedTeamId;
           if (!involvesTeam) return false;
-          if (oppVal !== "ALL") {
-            const oppId = Number(oppVal);
+          if (selectedTeamOppId !== "ALL") {
+            const oppId = Number(selectedTeamOppId);
             return g.home_team_id === oppId || g.away_team_id === oppId;
           }
           return true;
@@ -2172,28 +2395,58 @@
     }
 
     function resetTeamFilters(rerender = true) {
-      document.getElementById("team-opponent").value = "ALL";
+      selectedTeamOppId = "ALL";
+      selectedTeamGameId = "ALL";
       document.getElementById("team-state").value = "ALL";
       document.getElementById("team-danger").value = "ALL";
-      selectedTeamGameId = "ALL";
       document.getElementById("team-date-from").value = "";
       document.getElementById("team-date-to").value = "";
-      populateTeamGamesOnly();
+      populateTeamOpponentsAndGames();
       if (rerender) renderTeamTab();
     }
 
+    function resolveOpponentMeta(teamId, oppVal, gameFilter) {
+      if (gameFilter !== "ALL") {
+        const g = SCHEDULE_MAP.get(Number(gameFilter));
+        if (g) {
+          const oppId = g.home_team_id === teamId ? g.away_team_id : g.home_team_id;
+          const oppCode = g.home_team_id === teamId ? g.away_team : g.home_team;
+          const oppName = TEAM_NAMES[oppCode] || oppCode;
+          return {
+            logoId: oppId,
+            name: oppName,
+            headerLabel: `${oppName} (${g.date})`
+          };
+        }
+      }
+      if (oppVal !== "ALL") {
+        const oppObj = TEAMS.find(t => t.team_id === Number(oppVal));
+        if (oppObj) {
+          return {
+            logoId: oppObj.team_id,
+            name: oppObj.name,
+            headerLabel: oppObj.name
+          };
+        }
+      }
+      return {
+        logoId: "PWHL",
+        name: "All Opponents",
+        headerLabel: "All Opponents"
+      };
+    }
+
     function renderTeamTab() {
-      const teamId = Number(document.getElementById("team-select").value);
-      const teamObj = TEAMS.find(t => t.team_id === teamId);
+      const teamObj = TEAMS.find(t => t.team_id === selectedTeamId);
       if (!teamObj) return;
 
-      const oppVal = document.getElementById("team-opponent").value;
+      const teamId = teamObj.team_id;
+      const oppVal = selectedTeamOppId;
       const stateFilter = document.getElementById("team-state").value;
       const dangerFilter = document.getElementById("team-danger").value;
       const gameFilter = selectedTeamGameId;
       const dateFrom = document.getElementById("team-date-from").value;
       const dateTo = document.getElementById("team-date-to").value;
-      const showLabels = document.getElementById("team-show-labels").checked;
 
       const matchingGames = SCHEDULE.filter(g => {
         if (g.home_team_id !== teamId && g.away_team_id !== teamId) return false;
@@ -2232,28 +2485,19 @@
         else shotsAgainst.push(s);
       }
 
-      let oppLabel = "All Opponents";
-      if (gameFilter !== "ALL") {
-        const g = SCHEDULE_MAP.get(Number(gameFilter));
-        if (g) {
-          const oppCode = g.home_team_id === teamId ? g.away_team : g.home_team;
-          oppLabel = `${oppCode} (${g.date})`;
-        }
-      } else if (oppVal !== "ALL") {
-        const oppObj = TEAMS.find(t => t.team_id === Number(oppVal));
-        oppLabel = oppObj ? (TEAM_NAMES[oppObj.code] || oppObj.code) : "Opponent";
-      }
+      const oppMeta = resolveOpponentMeta(teamId, oppVal, gameFilter);
 
-      const teamName = TEAM_NAMES[teamObj.code] || teamObj.code;
+      // Main team heading (keeps team logo, full team name, full opponent name, games played)
       document.getElementById("team-header").innerHTML = `
-        <img class="team-logo-lg" src="${teamLogoUrl(teamObj.team_id)}" alt="${teamObj.code}"
+        <img class="team-logo-lg" src="${teamLogoUrl(teamObj.team_id)}" alt="${teamObj.name}"
              onerror="teamLogoFallback(this, ${teamObj.team_id})" />
         <div class="entity-title">
-          <h2>${teamName}</h2>
-          <p>vs ${oppLabel} · ${matchingGames.length} game${matchingGames.length === 1 ? "" : "s"}</p>
+          <h2>${teamObj.name}</h2>
+          <p>vs ${oppMeta.headerLabel} · ${matchingGames.length} game${matchingGames.length === 1 ? "" : "s"}</p>
         </div>
       `;
 
+      // Team metrics (strictly PBP-based for xG, shots, and xG/Shot)
       const gp = matchingGames.length;
       const xgf = shotsFor.reduce((a, s) => a + s.xg, 0);
       const xga = shotsAgainst.reduce((a, s) => a + s.xg, 0);
@@ -2263,92 +2507,108 @@
       const sf = shotsFor.length;
       const sa = shotsAgainst.length;
 
+      const teamFilterHeading = `${TEAM_STATE_LABELS[stateFilter] || stateFilter} · ${SHOT_FILTER_LABELS[dangerFilter] || dangerFilter}`;
+
       document.getElementById("team-stats").innerHTML = `
-        <div class="stat-card">
-          <div class="stat-label">xG%</div>
-          <div class="stat-value">${xgPct !== null ? fmtNum(xgPct, 1) + "%" : "—"}</div>
-          <div class="stat-sub">Diff: ${fmtSigned(xgf - xga, 2)}</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">xG For</div>
-          <div class="stat-value">${fmtNum(xgf, 2)}</div>
-          <div class="stat-sub">${gp ? fmtNum(xgf / gp, 2) + " / game" : "—"}</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">xG Against</div>
-          <div class="stat-value">${fmtNum(xga, 2)}</div>
-          <div class="stat-sub">${gp ? fmtNum(xga / gp, 2) + " / game" : "—"}</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Goals (F / A)</div>
-          <div class="stat-value">${gf} / ${ga}</div>
-          <div class="stat-sub">GF%: ${(gf + ga) ? fmtNum((gf / (gf + ga)) * 100, 1) + "%" : "—"}</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Shots (F / A)</div>
-          <div class="stat-value">${sf} / ${sa}</div>
-          <div class="stat-sub">SF%: ${(sf + sa) ? fmtNum((sf / (sf + sa)) * 100, 1) + "%" : "—"}</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">xG / Shot (F / A)</div>
-          <div class="stat-value">${sf ? fmtNum(xgf / sf, 3) : "—"}</div>
-          <div class="stat-sub">Against: ${sa ? fmtNum(xga / sa, 3) : "—"}</div>
+        <div class="stats-group">
+          <div class="stats-group-label dynamic-label">${teamFilterHeading}</div>
+          <div class="stats-grid-6">
+            <div class="stat-card">
+              <div class="stat-label">xG%</div>
+              <div class="stat-value">${xgPct !== null ? fmtNum(xgPct, 1) + "%" : "—"}</div>
+              <div class="stat-sub">Diff: ${fmtSigned(xgf - xga, 2)}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">xG For</div>
+              <div class="stat-value">${fmtNum(xgf, 2)}</div>
+              <div class="stat-sub">${gp ? fmtNum(xgf / gp, 2) + " / game" : "—"}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">xG Against</div>
+              <div class="stat-value">${fmtNum(xga, 2)}</div>
+              <div class="stat-sub">${gp ? fmtNum(xga / gp, 2) + " / game" : "—"}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Goals (F / A)</div>
+              <div class="stat-value">${gf} / ${ga}</div>
+              <div class="stat-sub">GF%: ${(gf + ga) ? fmtNum((gf / (gf + ga)) * 100, 1) + "%" : "—"}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Shots (F / A)</div>
+              <div class="stat-value">${sf} / ${sa}</div>
+              <div class="stat-sub">SF%: ${(sf + sa) ? fmtNum((sf / (sf + sa)) * 100, 1) + "%" : "—"}</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">xG / Shot (F / A)</div>
+              <div class="stat-value">${sf ? fmtNum(xgf / sf, 3) : "—"}</div>
+              <div class="stat-sub">Against: ${sa ? fmtNum(xga / sa, 3) : "—"}</div>
+            </div>
+          </div>
         </div>
       `;
 
       const vizContainer = document.getElementById("team-viz-container");
-      const vizTitle = document.getElementById("team-viz-title");
       const vizLegend = document.getElementById("team-viz-legend");
+      const sideHeaders = document.getElementById("bullseye-side-headers");
       const vizFootnote = document.getElementById("team-viz-footnote");
 
+      const teamLegendLogo = logoImgHtml(teamObj.team_id, teamObj.name, "legend-logo");
+      const oppLegendLogo = logoImgHtml(oppMeta.logoId, oppMeta.name, "legend-logo");
+
+      // Shared 4-item legend (both Bullseye and Full Rink display both teams' shots)
+      vizLegend.innerHTML = `
+        <span class="legend-item">
+          <span class="legend-dot" style="background: #33058D; border: 1.5px solid #220360;"></span>
+          ${teamLegendLogo} SHOT
+        </span>
+        <span class="legend-item">
+          <span class="legend-diamond" style="background: #facc15; border: 1.5px solid #a16207;"></span>
+          ${teamLegendLogo} GOAL
+        </span>
+        <span class="legend-item">
+          <span class="legend-dot" style="background: #2563eb; border: 1.5px solid #1d4ed8;"></span>
+          ${oppLegendLogo} SHOT
+        </span>
+        <span class="legend-item">
+          <span class="legend-diamond" style="background: #dc2626; border: 1.5px solid #991b1b;"></span>
+          ${oppLegendLogo} GOAL
+        </span>
+      `;
+
+      sideHeaders.classList.remove("hidden");
+
       if (teamVizMode === "bullseye") {
-        vizTitle.textContent = `Bullseye Plot — ${teamObj.code} (Left) vs ${oppLabel} (Right)`;
-        vizLegend.innerHTML = `
-          <span class="legend-item">
-            <span class="legend-dot" style="background: #33058D; border: 1.5px solid #220360;"></span>
-            Shot on Goal
+        sideHeaders.innerHTML = `
+          <span class="side-header side-for">
+            ${logoImgHtml(teamObj.team_id, teamObj.name, "side-logo")}
+            <span>SHOTS FOR →</span>
           </span>
-          <span class="legend-item">
-            <span class="legend-diamond" style="background: #facc15; border: 1.5px solid #a16207;"></span>
-            Goal
-          </span>
-          <span class="legend-item">
-            <span class="legend-diamond" style="background: #9333ea; border: 1.5px solid #581c87;"></span>
-            ${teamObj.code} Goal
-          </span>
-          <span class="legend-item">
-            <span class="legend-dot" style="background: rgba(234,88,12,0.28); border: 1.5px solid #ea580c;"></span>
-            Opp Shot
-          </span>
-          <span class="legend-item">
-            <span class="legend-diamond" style="background: #dc2626; border: 1.5px solid #7f1d1d;"></span>
-            Opp Goal
+          <span class="side-header side-against">
+            <span>← SHOTS AGAINST</span>
+            ${logoImgHtml(oppMeta.logoId, oppMeta.name, "side-logo")}
           </span>
         `;
-        vizFootnote.textContent =
-          "Net is centered at (0, 0) with rings every 10 feet. Selected team shoots from left to right; opponents are rotated 180° to shoot from right to left.";
 
-        renderBullseyePlot(vizContainer, shotsFor, shotsAgainst, {
-          teamCode: teamObj.code,
-          oppLabel,
-          showLabels
-        });
+        vizFootnote.textContent =
+          "Net is centered at (0, 0) with rings every 10 feet out to 40 feet. Selected team shoots left to right; opponents are rotated 180° to shoot right to left. Non-ozone shots are clamped outside each blue line.";
+
+        renderBullseyePlot(vizContainer, shotsFor, shotsAgainst);
       } else {
-        vizTitle.textContent = `Offensive Zone Shot Map — ${teamObj.code} Shots For`;
-        vizLegend.innerHTML = `
-          <span class="legend-item">
-            <span class="legend-dot" style="background: #2563eb; border: 1.5px solid #1d4ed8;"></span>
-            Shot on Goal
+        sideHeaders.innerHTML = `
+          <span class="side-header side-for">
+            ${logoImgHtml(teamObj.team_id, teamObj.name, "side-logo")}
+            <span>← SHOTS FOR</span>
           </span>
-          <span class="legend-item">
-            <span class="legend-diamond" style="background: #dc2626; border: 1.5px solid #991b1b;"></span>
-            Goal
+          <span class="side-header side-against">
+            <span>SHOTS AGAINST →</span>
+            ${logoImgHtml(oppMeta.logoId, oppMeta.name, "side-logo")}
           </span>
         `;
-        vizFootnote.textContent =
-          "Displays offensive shot locations for the selected team. Hover over any shot for shooter and xG details.";
 
-        renderHalfRink(vizContainer, shotsFor, { insideLabels: showLabels });
+        vizFootnote.textContent =
+          "Full rink showing actual shot locations without long-range clamping. Selected team shoots at the left net; opponents shoot at the right net.";
+
+        renderFullRink(vizContainer, shotsFor, shotsAgainst);
       }
     }
 
@@ -2440,7 +2700,7 @@
       sorted.forEach((s, idx) => {
         const cx = mapX(s.y_location);
         const cy = mapY(s.x_location);
-        const r = insideLabels ? shotRadiusInsideLabel(s.xg) : shotRadiusCompact(s.xg);
+        const r = shotRadiusInsideLabel(s.xg);
         const isGoal = s.event === "goal";
 
         if (isGoal) {
@@ -2514,7 +2774,6 @@
     function renderSkaterTrendsChart(container, allSkaterLogs, allSkaterShots, { stateFilter, dangerFilter, dateFrom, dateTo, selectedGameId }) {
       const cfg = TREND_METRIC_CONFIG[skaterTrendMetric] || TREND_METRIC_CONFIG.shots;
 
-      // Chronological games within the selected date range
       const gamesInRange = allSkaterLogs
         .filter(l => {
           if (dateFrom && l.date < dateFrom) return false;
@@ -2526,7 +2785,6 @@
       const gameIdsSet = new Set(gamesInRange.map(l => l.game_id));
       const skaterTeamByGame = new Map(gamesInRange.map(l => [l.game_id, l.team_id]));
 
-      // Aggregate skater filtered shots, skater all-state xG, and team filtered xG per game
       const skaterFilteredByGame = new Map();
       const skaterAllStateByGame = new Map();
       for (const s of allSkaterShots) {
@@ -2598,7 +2856,6 @@
         };
       });
 
-      // Weighted period average for reference line
       let avgVal = null;
       if (points.length > 0) {
         if (skaterTrendMetric === "shots") avgVal = totShots / points.length;
@@ -2608,7 +2865,6 @@
         else if (skaterTrendMetric === "teamShare") avgVal = totTeamXg > 0 ? (totXg / totTeamXg) * 100 : null;
       }
 
-      // Context caption above chart
       const contextEl = document.getElementById("skater-trends-context");
       const scopeText = cfg.allStatesOnly
         ? "ALL STATES · BASED ON TOTAL GAME TOI"
@@ -2618,7 +2874,6 @@
         : "";
       contextEl.textContent = `${scopeText}${avgText}`;
 
-      // Chart dimensions
       const svgW = 760;
       const svgH = 330;
       const padL = 56;
@@ -2783,7 +3038,6 @@
           tooltip.style.opacity = "0";
         });
 
-        // Clicking a point toggles highlighting/filtering to that game
         el.addEventListener("click", () => {
           const p = points[Number(el.dataset.idx)];
           if (!p) return;
@@ -2795,14 +3049,16 @@
     }
 
     // =========================================================================
-    // SVG RENDERER 3: BULLSEYE PLOT (Net at Center, 10 ft Rings)
+    // SVG RENDERER 3: BULLSEYE PLOT (Net at Center, Rings to 40 ft, Non-Ozone Strips)
     // =========================================================================
-    function renderBullseyePlot(container, shotsFor, shotsAgainst, { teamCode, oppLabel, showLabels = false }) {
-      const maxFtX = 72;
-      const maxFtY = 52;
-      const scale = 6.2;
-      const padX = 20;
-      const padY = 34;
+    function renderBullseyePlot(container, shotsFor, shotsAgainst) {
+      const blueLineFt = 64;   // Goal line (x = 89) to offensive blue line (x = 25)
+      const stripFt = 12;      // Non-ozone strip width outside each blue line
+      const maxFtX = blueLineFt + stripFt; // 76 ft each side
+      const maxFtY = 45.5;     // Rink half-width (42.5 ft) + 3 ft breathing room
+      const scale = 5.75;
+      const padX = 18;
+      const padY = 18;
 
       const plotW = maxFtX * 2 * scale;
       const plotH = maxFtY * 2 * scale;
@@ -2812,59 +3068,106 @@
       const cx0 = svgW / 2;
       const cy0 = svgH / 2;
 
-      const mapBX = (bx) => cx0 + Math.max(-68, Math.min(68, bx)) * scale;
-      const mapBY = (by) => cy0 + Math.max(-48, Math.min(48, by)) * scale;
+      const leftBlueX = cx0 - blueLineFt * scale;
+      const rightBlueX = cx0 + blueLineFt * scale;
 
-      const rings = [10, 20, 30, 40, 50, 60];
+      const mapBX = (bx) => cx0 + bx * scale;
+      const mapBY = (by) => cy0 + Math.max(-42.5, Math.min(42.5, by)) * scale;
+
+      // Drawn outer-to-inner so subtle fills layer cleanly, darker & thicker closer to the net
+      const rings = [
+        { ft: 40, fill: "#f7f9fc", stroke: "#cbd5e1", width: 0.9 },
+        { ft: 30, fill: "#eff3f8", stroke: "#b8c4d4", width: 1.25 },
+        { ft: 20, fill: "#e6ecf4", stroke: "#9aa8bc", width: 1.65 },
+        { ft: 10, fill: "#dbe3ee", stroke: "#7c8ca3", width: 2.1 }
+      ];
+
+      const leftLabelX = padX + 13;
+      const rightLabelX = svgW - padX - 13;
 
       let svg = `
         <svg viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <clipPath id="bullseye-clip">
+              <rect x="${padX}" y="${padY}" width="${plotW}" height="${plotH}" rx="10" />
+            </clipPath>
+          </defs>
+
+          <!-- Background Canvas -->
           <rect x="${padX}" y="${padY}" width="${plotW}" height="${plotH}" rx="10"
-                fill="#fdfeff" stroke="#e2e8f0" stroke-width="1.5" />
+                fill="#fdfeff" />
 
-          <text x="${padX + 14}" y="${padY - 12}" font-size="12" font-weight="700" fill="#2563eb">
-            ${teamCode} SHOTS FOR →
-          </text>
-          <text x="${svgW - padX - 14}" y="${padY - 12}" text-anchor="end" font-size="12" font-weight="700" fill="#ea580c">
-            ← ${oppLabel.toUpperCase()} SHOTS AGAINST
-          </text>
+          <g clip-path="url(#bullseye-clip)">
+            <!-- Non-Ozone Side Strips (Outside Each Blue Line) -->
+            <rect x="${padX}" y="${padY}" width="${leftBlueX - padX}" height="${plotH}" fill="#f8fafc" />
+            <rect x="${rightBlueX}" y="${padY}" width="${padX + plotW - rightBlueX}" height="${plotH}" fill="#f8fafc" />
 
-          <line x1="${padX}" y1="${cy0}" x2="${svgW - padX}" y2="${cy0}"
-                stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 4" />
-          <line x1="${cx0}" y1="${padY}" x2="${cx0}" y2="${svgH - padY}"
-                stroke="#cbd5e1" stroke-width="1.5" />
+            <!-- Blue Lines Separating Offensive Zone From Non-Ozone Strips -->
+            <line x1="${leftBlueX}" y1="${padY}" x2="${leftBlueX}" y2="${padY + plotH}"
+                  stroke="#93c5fd" stroke-width="4.5" />
+            <line x1="${rightBlueX}" y1="${padY}" x2="${rightBlueX}" y2="${padY + plotH}"
+                  stroke="#93c5fd" stroke-width="4.5" />
 
-          ${rings.map(rFt => {
-            const rPx = rFt * scale;
-            const ringClip = rPx <= maxFtY * scale;
-            return `
-              <circle cx="${cx0}" cy="${cy0}" r="${rPx}"
-                      fill="none" stroke="${rFt === 20 ? '#cbd5e1' : '#e2e8f0'}"
-                      stroke-width="${rFt === 20 ? 1.5 : 1}" stroke-dasharray="${rFt % 20 === 0 ? '' : '3 3'}" />
-              ${ringClip ? `
-                <text x="${cx0 + 4}" y="${cy0 - rPx + 11}" font-size="10" font-weight="600" fill="#94a3b8">${rFt} ft</text>
-              ` : `
-                <text x="${cx0 - rPx + 4}" y="${cy0 - 5}" font-size="10" font-weight="600" fill="#94a3b8">${rFt}'</text>
-                <text x="${cx0 + rPx - 4}" y="${cy0 - 5}" text-anchor="end" font-size="10" font-weight="600" fill="#94a3b8">${rFt}'</text>
-              `}
-            `;
-          }).join("")}
+            <!-- Non-Ozone Strip Labels -->
+            <text x="${leftLabelX}" y="${cy0}" text-anchor="middle" dominant-baseline="central"
+                  transform="rotate(-90 ${leftLabelX} ${cy0})"
+                  font-size="9.5" font-weight="700" letter-spacing="1.2" fill="#94a3b8">
+              ALL NON-OZONE SHOTS
+            </text>
+            <text x="${rightLabelX}" y="${cy0}" text-anchor="middle" dominant-baseline="central"
+                  transform="rotate(90 ${rightLabelX} ${cy0})"
+                  font-size="9.5" font-weight="700" letter-spacing="1.2" fill="#94a3b8">
+              ALL NON-OZONE SHOTS
+            </text>
 
-          <circle cx="${cx0}" cy="${cy0}" r="6" fill="#0f172a" />
-          <text x="${cx0}" y="${cy0 + 18}" text-anchor="middle" font-size="9" font-weight="700" fill="#475569">NET</text>
+            <!-- Concentric Solid Rings (40 ft down to 10 ft) with Subtle Graduated Fills -->
+            ${rings.map(r => {
+              const rPx = r.ft * scale;
+              return `
+                <circle cx="${cx0}" cy="${cy0}" r="${rPx}"
+                        fill="${r.fill}" stroke="${r.stroke}" stroke-width="${r.width}" />
+              `;
+            }).join("")}
+
+            <!-- Center Crosshairs -->
+            <line x1="${leftBlueX}" y1="${cy0}" x2="${rightBlueX}" y2="${cy0}"
+                  stroke="#cbd5e1" stroke-opacity="0.7" stroke-width="1" stroke-dasharray="4 4" />
+            <line x1="${cx0}" y1="${padY}" x2="${cx0}" y2="${svgH - padY}"
+                  stroke="#94a3b8" stroke-opacity="0.75" stroke-width="1.4" />
+
+            <!-- Ring Distance Labels -->
+            ${rings.map(r => {
+              const rPx = r.ft * scale;
+              return `
+                <text x="${cx0 + 5}" y="${cy0 - rPx + 13}" font-size="10" font-weight="700" fill="#64748b">
+                  ${r.ft} ft
+                </text>
+              `;
+            }).join("")}
+
+            <!-- Net Marker -->
+            <circle cx="${cx0}" cy="${cy0}" r="5.5" fill="#0f172a" />
+            <text x="${cx0}" y="${cy0 + 18}" text-anchor="middle" font-size="9" font-weight="700" fill="#334155">NET</text>
+          </g>
+
+          <!-- Outer Frame Border -->
+          <rect x="${padX}" y="${padY}" width="${plotW}" height="${plotH}" rx="10"
+                fill="none" stroke="#e2e8f0" stroke-width="1.5" />
       `;
 
       const combined = [
         ...shotsFor.map(s => ({
           ...s,
           _side: "for",
-          _bx: s.x_location - 89,
+          // Clamp all non-ozone shots (x < 25) cleanly inside the left strip at bx = -68.5
+          _bx: s.x_location < 25 ? -68.5 : Math.min(11, s.x_location - 89),
           _by: s.y_location
         })),
         ...shotsAgainst.map(s => ({
           ...s,
           _side: "against",
-          _bx: 89 - s.x_location,
+          // Clamp all non-ozone shots (x < 25) cleanly inside the right strip at bx = +68.5
+          _bx: s.x_location < 25 ? 68.5 : Math.max(-11, 89 - s.x_location),
           _by: -s.y_location
         }))
       ].sort((a, b) => (a.event === "goal" ? 1 : 0) - (b.event === "goal" ? 1 : 0));
@@ -2872,35 +3175,182 @@
       combined.forEach((s, idx) => {
         const cx = mapBX(s._bx);
         const cy = mapBY(s._by);
-        const r = shotRadiusCompact(s.xg);
+        const r = shotRadiusInsideLabel(s.xg);
         const isGoal = s.event === "goal";
         const isFor = s._side === "for";
 
         if (isGoal) {
-          const d = r * 1.15;
-          const fill = isFor ? "#9333ea" : "#dc2626";
-          const stroke = isFor ? "#581c87" : "#7f1d1d";
+          const d = r * 1.22;
+          const fill = isFor ? "#facc15" : "#dc2626";
+          const stroke = isFor ? "#a16207" : "#991b1b";
+          const opacity = isFor ? "0.92" : "0.88";
           svg += `
             <polygon class="shot-point" data-idx="${idx}"
               points="${cx},${cy - d} ${cx + d},${cy} ${cx},${cy + d} ${cx - d},${cy}"
-              fill="${fill}" fill-opacity="0.92" stroke="${stroke}" stroke-width="1.5" />
+              fill="${fill}" fill-opacity="${opacity}" stroke="${stroke}" stroke-opacity="0.98" stroke-width="1.5" />
           `;
         } else {
-          const color = isFor ? "#2563eb" : "#ea580c";
+          const fill = isFor ? "#33058D" : "#2563eb";
+          const stroke = isFor ? "#220360" : "#1d4ed8";
           svg += `
             <circle class="shot-point" data-idx="${idx}"
               cx="${cx}" cy="${cy}" r="${r}"
-              fill="${color}" fill-opacity="0.24" stroke="${color}" stroke-width="1.5" />
+              fill="${fill}" fill-opacity="0.62" stroke="${stroke}" stroke-opacity="0.88" stroke-width="1.4" />
           `;
         }
 
-        if (showLabels) {
-          svg += `<text class="xg-label-outside" x="${cx + r + 3}" y="${cy + 3}">${fmtNum(s.xg, 2)}</text>`;
-        }
+        // Always display xG value inside each marker (dark text on yellow team goals, white on purple/blue/red)
+        svg += `<text class="xg-label-inside ${isGoal && isFor ? "goal-label" : ""}" x="${cx}" y="${cy}">${fmtNum(s.xg, 2)}</text>`;
       });
 
       if (combined.length === 0) {
-        svg += `<text x="${cx0}" y="${cy0 - 26}" text-anchor="middle" fill="#94a3b8" font-size="14">No shots match current filters</text>`;
+        svg += `<text x="${cx0}" y="${cy0 - 26}" text-anchor="middle" fill="#64748b" font-size="14">No shots match current filters</text>`;
+      }
+
+      svg += `</svg>`;
+      container.innerHTML = svg;
+      bindShotTooltips(container, combined);
+    }
+
+    // =========================================================================
+    // SVG RENDERER 4: FULL RINK SHOT MAP (Landscape, Both Teams, Unclamped)
+    // =========================================================================
+    function renderFullRink(container, shotsFor, shotsAgainst) {
+      const scale = 4.45;
+      const padX = 18;
+      const padY = 18;
+      const rinkW = 200 * scale; // x in [-100, +100]
+      const rinkH = 85 * scale;  // y in [-42.5, +42.5]
+      const svgW = rinkW + padX * 2;
+      const svgH = rinkH + padY * 2;
+      const cornerR = 28 * scale;
+
+      const mapX = (xFt) => padX + (Math.max(-98.5, Math.min(98.5, xFt)) + 100) * scale;
+      const mapY = (yFt) => padY + (Math.max(-41.5, Math.min(41.5, yFt)) + 42.5) * scale;
+
+      const centerX = padX + 100 * scale;
+      const centerY = padY + 42.5 * scale;
+      const leftBlueX = padX + (100 - 25) * scale;
+      const rightBlueX = padX + (100 + 25) * scale;
+      const leftGoalX = padX + (100 - 89) * scale;
+      const rightGoalX = padX + (100 + 89) * scale;
+
+      let svg = `
+        <svg viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <clipPath id="full-rink-clip">
+              <rect x="${padX}" y="${padY}" width="${rinkW}" height="${rinkH}" rx="${cornerR}" ry="${cornerR}" />
+            </clipPath>
+          </defs>
+
+          <!-- Ice Surface (almost white) -->
+          <rect x="${padX}" y="${padY}" width="${rinkW}" height="${rinkH}" rx="${cornerR}" ry="${cornerR}"
+                fill="#fdfeff" stroke="#cbd5e1" stroke-width="2" />
+
+          <g clip-path="url(#full-rink-clip)">
+            <!-- Center Red Line & Center Circle -->
+            <line x1="${centerX}" y1="${padY}" x2="${centerX}" y2="${padY + rinkH}"
+                  stroke="#fca5a5" stroke-width="4" />
+            <circle cx="${centerX}" cy="${centerY}" r="${15 * scale}"
+                    fill="none" stroke="#bfdbfe" stroke-width="1.5" />
+            <circle cx="${centerX}" cy="${centerY}" r="3.5" fill="#60a5fa" />
+
+            <!-- Blue Lines -->
+            <line x1="${leftBlueX}" y1="${padY}" x2="${leftBlueX}" y2="${padY + rinkH}"
+                  stroke="#93c5fd" stroke-width="4.5" />
+            <line x1="${rightBlueX}" y1="${padY}" x2="${rightBlueX}" y2="${padY + rinkH}"
+                  stroke="#93c5fd" stroke-width="4.5" />
+
+            <!-- Goal Lines -->
+            <line x1="${leftGoalX}" y1="${padY}" x2="${leftGoalX}" y2="${padY + rinkH}"
+                  stroke="#fca5a5" stroke-width="1.8" />
+            <line x1="${rightGoalX}" y1="${padY}" x2="${rightGoalX}" y2="${padY + rinkH}"
+                  stroke="#fca5a5" stroke-width="1.8" />
+
+            <!-- Left Goal Crease & Net (Selected Team Target) -->
+            <path d="
+              M ${leftGoalX} ${padY + (42.5 - 6) * scale}
+              A ${6 * scale} ${6 * scale} 0 0 1 ${leftGoalX} ${padY + (42.5 + 6) * scale}
+              Z
+            " fill="#dbeafe" stroke="#60a5fa" stroke-width="1.4" />
+            <rect x="${leftGoalX - 3.5 * scale}" y="${padY + (42.5 - 3) * scale}"
+                  width="${3.5 * scale}" height="${6 * scale}"
+                  rx="3" fill="#f1f5f9" stroke="#64748b" stroke-width="1.4" />
+
+            <!-- Right Goal Crease & Net (Opponent Target) -->
+            <path d="
+              M ${rightGoalX} ${padY + (42.5 - 6) * scale}
+              A ${6 * scale} ${6 * scale} 0 0 0 ${rightGoalX} ${padY + (42.5 + 6) * scale}
+              Z
+            " fill="#dbeafe" stroke="#60a5fa" stroke-width="1.4" />
+            <rect x="${rightGoalX}" y="${padY + (42.5 - 3) * scale}"
+                  width="${3.5 * scale}" height="${6 * scale}"
+                  rx="3" fill="#f1f5f9" stroke="#64748b" stroke-width="1.4" />
+
+            <!-- End-Zone Faceoff Circles & Dots -->
+            ${[-69, 69].flatMap(fx => [-22, 22].map(fy => `
+              <circle cx="${padX + (fx + 100) * scale}" cy="${padY + (fy + 42.5) * scale}"
+                      r="${15 * scale}" fill="none" stroke="#fecaca" stroke-width="1.35" />
+              <circle cx="${padX + (fx + 100) * scale}" cy="${padY + (fy + 42.5) * scale}"
+                      r="3" fill="#f87171" />
+            `)).join("")}
+
+            <!-- Neutral-Zone Faceoff Dots -->
+            ${[-20, 20].flatMap(fx => [-22, 22].map(fy => `
+              <circle cx="${padX + (fx + 100) * scale}" cy="${padY + (fy + 42.5) * scale}"
+                      r="3" fill="#f87171" />
+            `)).join("")}
+          </g>
+      `;
+
+      // Selected team attacks left net (-89); opponents attack right net (+89) — actual unclamped coordinates
+      const combined = [
+        ...shotsFor.map(s => ({
+          ...s,
+          _side: "for",
+          _rx: -s.x_location,
+          _ry: -s.y_location
+        })),
+        ...shotsAgainst.map(s => ({
+          ...s,
+          _side: "against",
+          _rx: s.x_location,
+          _ry: s.y_location
+        }))
+      ].sort((a, b) => (a.event === "goal" ? 1 : 0) - (b.event === "goal" ? 1 : 0));
+
+      combined.forEach((s, idx) => {
+        const cx = mapX(s._rx);
+        const cy = mapY(s._ry);
+        const r = shotRadiusInsideLabel(s.xg);
+        const isGoal = s.event === "goal";
+        const isFor = s._side === "for";
+
+        if (isGoal) {
+          const d = r * 1.22;
+          const fill = isFor ? "#facc15" : "#dc2626";
+          const stroke = isFor ? "#a16207" : "#991b1b";
+          const opacity = isFor ? "0.92" : "0.88";
+          svg += `
+            <polygon class="shot-point" data-idx="${idx}"
+              points="${cx},${cy - d} ${cx + d},${cy} ${cx},${cy + d} ${cx - d},${cy}"
+              fill="${fill}" fill-opacity="${opacity}" stroke="${stroke}" stroke-opacity="0.98" stroke-width="1.5" />
+          `;
+        } else {
+          const fill = isFor ? "#33058D" : "#2563eb";
+          const stroke = isFor ? "#220360" : "#1d4ed8";
+          svg += `
+            <circle class="shot-point" data-idx="${idx}"
+              cx="${cx}" cy="${cy}" r="${r}"
+              fill="${fill}" fill-opacity="0.62" stroke="${stroke}" stroke-opacity="0.88" stroke-width="1.4" />
+          `;
+        }
+
+        svg += `<text class="xg-label-inside ${isGoal && isFor ? "goal-label" : ""}" x="${cx}" y="${cy}">${fmtNum(s.xg, 2)}</text>`;
+      });
+
+      if (combined.length === 0) {
+        svg += `<text x="${centerX}" y="${centerY}" text-anchor="middle" fill="#64748b" font-size="14">No shots match current filters</text>`;
       }
 
       svg += `</svg>`;
@@ -2920,30 +3370,32 @@
           const s = shots[Number(el.dataset.idx)];
           if (!s) return;
 
+          const shotType = s.shot_type && s.shot_type !== "Default" ? s.shot_type : "N/A";
+
           if (isSkaterRink) {
-            const shotType = s.shot_type && s.shot_type !== "Default" ? s.shot_type : "N/A";
             tooltip.innerHTML = `
               <div class="tt-title">${s.away_team} @ ${s.home_team}</div>
               <div>${fmtNum(s.distance, 1)} ft · ${fmtNum(s.angle, 0)}°</div>
               <div>${s.strength_state} · ${shotType}</div>
             `;
           } else {
-            const tags = [
-              s.strength_state,
-              s.shot_type && s.shot_type !== "Default" ? s.shot_type : null,
-              s.rebound === 1 ? "Rebound" : null,
-              s.rush === 1 ? "Rush" : null
-            ].filter(Boolean).join(" · ");
+            const g = SCHEDULE_MAP.get(s.game_id);
+            const shooterLogo = s.event_team_id
+              ? logoImgHtml(s.event_team_id, TEAM_NAMES[s.event_team] || s.event_team, "tt-logo")
+              : "";
+            const matchupLine = g
+              ? `<div class="tt-matchup">
+                   ${logoImgHtml(g.away_team_id, TEAM_NAMES[g.away_team] || g.away_team, "tt-logo")}
+                   <span>${g.away_goals}–${g.home_goals}</span>
+                   ${logoImgHtml(g.home_team_id, TEAM_NAMES[g.home_team] || g.home_team, "tt-logo")}
+                 </div>`
+              : `<div style="color:#cbd5e1;margin-top:2px;">${s.away_team} @ ${s.home_team}</div>`;
 
             tooltip.innerHTML = `
-              <div class="tt-title">${s.shooter} (${s.event_team})</div>
-              <div>
-                <span class="${s.event === "goal" ? "tt-goal" : ""}">${s.event === "goal" ? "GOAL" : "Shot"}</span>
-                · <span class="tt-xg">${fmtNum(s.xg, 3)} xG</span>
-              </div>
-              <div>P${s.period} ${fmtClock(s.period_seconds)} · ${fmtNum(s.distance, 1)} ft · ${fmtNum(s.angle, 0)}°</div>
-              <div>${tags}</div>
-              <div style="color:#94a3b8;margin-top:2px;">${s.date} · ${s.away_team} @ ${s.home_team}</div>
+              <div class="tt-title">${shooterLogo}<span>${s.shooter}</span></div>
+              <div>${fmtNum(s.distance, 1)} ft · ${fmtNum(s.angle, 0)}°</div>
+              <div>${s.strength_state} · ${shotType}</div>
+              ${matchupLine}
             `;
           }
 
@@ -2964,8 +3416,8 @@
       let left = e.clientX + offset;
       let top = e.clientY + offset;
 
-      if (left + 250 > window.innerWidth) left = e.clientX - 250;
-      if (top + 130 > window.innerHeight) top = e.clientY - 130;
+      if (left + 260 > window.innerWidth) left = e.clientX - 260;
+      if (top + 140 > window.innerHeight) top = e.clientY - 140;
 
       tooltip.style.left = `${left}px`;
       tooltip.style.top = `${top}px`;
