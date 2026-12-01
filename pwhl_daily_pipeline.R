@@ -1,5 +1,7 @@
 # This script runs a daily pipeline on GitHub for PWHL games
 
+#setwd("~/18_skaters/r_studio/pwhl/2027 Project")
+
 # Libraries
 
 library(tidymodels)
@@ -141,7 +143,7 @@ get_game_logs <- function(game_id) {
         gs <- fromJSON(clean_json, simplifyVector = TRUE)
         if (is.null(gs) || is.null(gs$homeTeam)) return(NULL)
         
-        game_date <- as_date(gs$details$GameDateISO8601)
+        game_date <- as_date(substr(gs$details$GameDateISO8601, 1, 10))
         season_id <- as.integer(gs$details$seasonId)
         
         parse_skaters <- function(team_node, opp_node, is_home) {
