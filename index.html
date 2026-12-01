@@ -799,6 +799,22 @@
       display: inline-block;
       flex-shrink: 0;
     }
+    
+    .legend.split-legend {
+      width: 100%;
+      max-width: 890px;
+      margin: 0 auto;
+      padding: 0 8px;
+      justify-content: space-between;
+      gap: 10px 16px;
+    }
+
+    .legend-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
 
     /* Team Plot Directional Side Headers (Logos + Arrows) */
     .bullseye-side-headers {
@@ -884,6 +900,14 @@
       color: var(--text-muted);
       text-align: center;
       margin-top: 12px;
+    }
+    
+    .stats-note {
+      font-size: 0.76rem;
+      line-height: 1.45;
+      color: var(--text-muted);
+      text-align: center;
+      margin: -12px 0 18px;
     }
 
     /* Game Logs Table */
@@ -1273,6 +1297,10 @@
 
         <!-- Split Summary Stat Boxes: Dynamic (Left) | Static All States (Right) -->
         <div class="stats-split" id="skater-stats"></div>
+        <p class="stats-note">
+          Skater data exclude empty nets, penalty shots, and shootouts unless otherwise indicated.<br>
+          * All states scoring data include empty nets and penalty shots.
+        </p>
 
         <!-- Main Plot Mode Toggle -->
         <div class="plot-toggle-wrap">
@@ -1315,7 +1343,6 @@
             <div class="svg-container" id="skater-trends-container"></div>
           </div>
 
-          <p class="xg-exclusion-note">All xG data exclude empty nets, penalty shots, and shootouts.</p>
         </div>
 
         <h3 class="section-heading">SKATER GAME LOGS</h3>
@@ -1326,10 +1353,10 @@
                 <th>Date</th>
                 <th>Matchup</th>
                 <th>TOI</th>
-                <th>G</th>
-                <th>A</th>
-                <th>P</th>
-                <th>Shots</th>
+                <th>G*</th>
+                <th>A*</th>
+                <th>P*</th>
+                <th>Shots*</th>
                 <th>xG</th>
                 <th>xG / 60</th>
                 <th>xG / Shot</th>
@@ -1339,6 +1366,7 @@
             <tbody id="skater-gamelogs-body"></tbody>
           </table>
         </div>
+        <p class="footnote">* Includes empty nets and penalty shots.</p>
       </section>
 
       <!-- ================= TEAMS TAB ================= -->
@@ -1437,6 +1465,7 @@
 
         <!-- Team Summary Stat Boxes with Dynamic State · Shot Header -->
         <div class="stats-single" id="team-stats"></div>
+        <p class="stats-note">Team data exclude empty nets, penalty shots, and shootouts unless otherwise indicated.</p>
 
         <!-- Team Plot View Toggle -->
         <div class="plot-toggle-wrap">
@@ -1449,12 +1478,10 @@
 
         <div class="viz-card">
           <div class="viz-header centered">
-            <div class="legend all-caps" id="team-viz-legend"></div>
+            <div class="legend all-caps split-legend" id="team-viz-legend"></div>
           </div>
           <div class="bullseye-side-headers hidden" id="bullseye-side-headers"></div>
           <div class="svg-container" id="team-viz-container"></div>
-          <p class="footnote" id="team-viz-footnote"></p>
-          <p class="xg-exclusion-note">All xG data exclude empty nets, penalty shots, and shootouts.</p>
         </div>
       </section>
     </main>
@@ -2133,7 +2160,7 @@
               <div class="stat-sub">TOI/GP: ${fmtToiFromMinutes(toiPerGp)}</div>
             </div>
             <div class="stat-card static-card">
-              <div class="stat-label">Scoring</div>
+              <div class="stat-label">Scoring*</div>
               <div class="stat-value">${officialGoals}G · ${officialAssists}A</div>
               <div class="stat-sub">${officialPoints} PTS</div>
             </div>
@@ -2550,28 +2577,31 @@
       const vizContainer = document.getElementById("team-viz-container");
       const vizLegend = document.getElementById("team-viz-legend");
       const sideHeaders = document.getElementById("bullseye-side-headers");
-      const vizFootnote = document.getElementById("team-viz-footnote");
 
       const teamLegendLogo = logoImgHtml(teamObj.team_id, teamObj.name, "legend-logo");
       const oppLegendLogo = logoImgHtml(oppMeta.logoId, oppMeta.name, "legend-logo");
 
-      // Shared 4-item legend (both Bullseye and Full Rink display both teams' shots)
+      // Split legend: selected team on the left, opponent / PWHL on the right
       vizLegend.innerHTML = `
-        <span class="legend-item">
-          <span class="legend-dot" style="background: #33058D; border: 1.5px solid #220360;"></span>
-          ${teamLegendLogo} SHOT
+        <span class="legend-group">
+          <span class="legend-item">
+            <span class="legend-dot" style="background: #33058D; border: 1.5px solid #220360;"></span>
+            ${teamLegendLogo} SHOT
+          </span>
+          <span class="legend-item">
+            <span class="legend-diamond" style="background: #facc15; border: 1.5px solid #a16207;"></span>
+            ${teamLegendLogo} GOAL
+          </span>
         </span>
-        <span class="legend-item">
-          <span class="legend-diamond" style="background: #facc15; border: 1.5px solid #a16207;"></span>
-          ${teamLegendLogo} GOAL
-        </span>
-        <span class="legend-item">
-          <span class="legend-dot" style="background: #2563eb; border: 1.5px solid #1d4ed8;"></span>
-          ${oppLegendLogo} SHOT
-        </span>
-        <span class="legend-item">
-          <span class="legend-diamond" style="background: #dc2626; border: 1.5px solid #991b1b;"></span>
-          ${oppLegendLogo} GOAL
+        <span class="legend-group">
+          <span class="legend-item">
+            <span class="legend-dot" style="background: #2563eb; border: 1.5px solid #1d4ed8;"></span>
+            ${oppLegendLogo} SHOT
+          </span>
+          <span class="legend-item">
+            <span class="legend-diamond" style="background: #dc2626; border: 1.5px solid #991b1b;"></span>
+            ${oppLegendLogo} GOAL
+          </span>
         </span>
       `;
 
@@ -2589,9 +2619,6 @@
           </span>
         `;
 
-        vizFootnote.textContent =
-          "Net is centered at (0, 0) with rings every 10 feet out to 40 feet. Selected team shoots left to right; opponents are rotated 180° to shoot right to left. Non-ozone shots are clamped outside each blue line.";
-
         renderBullseyePlot(vizContainer, shotsFor, shotsAgainst);
       } else {
         sideHeaders.innerHTML = `
@@ -2604,9 +2631,6 @@
             ${logoImgHtml(oppMeta.logoId, oppMeta.name, "side-logo")}
           </span>
         `;
-
-        vizFootnote.textContent =
-          "Full rink showing actual shot locations without long-range clamping. Selected team shoots at the left net; opponents shoot at the right net.";
 
         renderFullRink(vizContainer, shotsFor, shotsAgainst);
       }
