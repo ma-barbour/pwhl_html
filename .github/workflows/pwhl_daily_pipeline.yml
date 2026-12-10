@@ -39,7 +39,6 @@ jobs:
             any::jsonlite
             any::httr
             any::httr2
-            any::vip
             any::probably
             any::bundle
 
