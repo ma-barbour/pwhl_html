@@ -2556,17 +2556,17 @@
               <div class="stat-sub">${gp ? fmtNum(xga / gp, 2) + " / game" : "—"}</div>
             </div>
             <div class="stat-card">
-              <div class="stat-label">Goals (F / A)</div>
-              <div class="stat-value">${gf} / ${ga}</div>
-              <div class="stat-sub">GF%: ${(gf + ga) ? fmtNum((gf / (gf + ga)) * 100, 1) + "%" : "—"}</div>
+              <div class="stat-label">GF%</div>
+              <div class="stat-value">${(gf + ga) ? fmtNum((gf / (gf + ga)) * 100, 1) + "%" : "—"}</div>
+              <div class="stat-sub">${gf} / ${ga}</div>
             </div>
             <div class="stat-card">
-              <div class="stat-label">Shots (F / A)</div>
-              <div class="stat-value">${sf} / ${sa}</div>
-              <div class="stat-sub">SF%: ${(sf + sa) ? fmtNum((sf / (sf + sa)) * 100, 1) + "%" : "—"}</div>
+              <div class="stat-label">SF%</div>
+              <div class="stat-value">${(sf + sa) ? fmtNum((sf / (sf + sa)) * 100, 1) + "%" : "—"}</div>
+              <div class="stat-sub">${sf} / ${sa}</div>
             </div>
             <div class="stat-card">
-              <div class="stat-label">xG / Shot (F / A)</div>
+              <div class="stat-label">xG / Shot</div>
               <div class="stat-value">${sf ? fmtNum(xgf / sf, 3) : "—"}</div>
               <div class="stat-sub">Against: ${sa ? fmtNum(xga / sa, 3) : "—"}</div>
             </div>
