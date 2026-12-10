@@ -1,103 +1,63 @@
-name: Stream Sheets Pipeline Testing
+name: PWHL Daily xG Pipeline
 
 on:
   schedule:
     - cron: '43 5 * * *'
-  workflow_dispatch: # Manual trigger button active for testing
+  workflow_dispatch: # Allows manual runs from the GitHub Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pwhl-daily-pipeline
+  cancel-in-progress: false
 
 jobs:
-  test-pipeline:
+  update-pwhl-data:
     runs-on: ubuntu-latest
-    # Defensively cap the absolute lifetime of the runner to catch stalling connections
-    timeout-minutes: 20
-    
-    permissions:
-      contents: write 
-
-    # Silences deprecation alerts by forcing all JS tasks onto the Node 24 runtime engine
-    env:
-      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
     steps:
-      - name: Check out repository
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      # Protect the R environment setup step from platform-side download dropouts
-      - name: Set up R (With Platform Network Retry)
-        uses: nick-invision/retry@v4
-        with:
-          timeout_minutes: 5
-          max_attempts: 3
-          retry_on: error
-          command: |
-            echo "Initializing setup-r action environment..."
-            
-      - name: Execute R Setup Core
+      - name: Set up R
         uses: r-lib/actions/setup-r@v2
         with:
           r-version: 'release'
+          use-public-rspm: true
 
-      # Protect package dependency pulls from temporary repository mirror timeouts
-      - name: Install Base R Packages (With Mirror Retry)
-        uses: nick-invision/retry@v4
-        with:
-          timeout_minutes: 8
-          max_attempts: 3
-          retry_on: error
-          command: |
-            echo "Dependencies initialization checking..."
-
-      - name: Run Package Provisioning
+      - name: Install R packages
         uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          packages: |
+          cache-version: 1
+          extra-packages: |
             any::tidymodels
             any::xgboost
-            any::jsonlite
             any::readr
             any::lubridate
-            any::rvest
-            any::zoo
             any::stringr
+            any::jsonlite
+            any::httr
+            any::httr2
+            any::vip
+            any::probably
             any::bundle
-            any::googlesheets4
 
-      # SAFELY DECODE AND DROP YOUR GOOGLE KEY INTO THE FOLDER ---
-      - name: Decode and Create Google Secret Key File
+      - name: Ensure output directories exist
+        run: mkdir -p Data Export
+
+      - name: Run PWHL daily pipeline
+        run: Rscript pwhl_daily_pipeline.R
+
+      - name: Commit and push updated data
         run: |
-          echo "${{ secrets.GOOGLE_SHEETS_AUTH }}" | base64 --decode > google_sheets_secret.json
-
-      # Clean execution of your master pipeline script
-      - name: Run Daily SS Pipeline
-        run: Rscript auto_ss_pipeline.R
-
-      # Commit and push both data assets back to your GitHub repository
-      - name: Commit and Push Updated Pipeline Data
-        run: |
-          git config --global user.name "GitHub Action"
-          git config --global user.email "actions@github.com"
-          
-          # Stage both files so git status can track them together
-          git add data/schedule.rds || true
-          git add data/full_season_pbp.rds || true
-          
-          # Check if either asset has modified binary footprints waiting to be committed
-          if git diff --cached --quiet; then
-            echo "No changes detected in schedule or play-by-play files. Skipping commit."
-          else
-            git commit -m "Automated update: synchronized schedule and play-by-play assets"
+          git config --local user.name "github-actions[bot]"
+          git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Data/ Export/
+          if ! git diff --staged --quiet; then
+            git commit -m "Update PWHL xG data ($(date -u +'%Y-%m-%d'))"
+            git pull --rebase
             git push
+          else
+            echo "No changes to commit."
           fi
-          
-      - name: Push JSON to App Repository
-        uses: cpina/github-action-push-to-another-repository@main
-        env:
-          API_TOKEN_GITHUB: ${{ secrets.APP_REPO_PAT }}
-        with:
-          source-directory: 'export'
-          destination-github-username: 'ma-barbour'
-          destination-repository-name: 'stream_sheets_html'
-          user-email: 'thebarbour@gmail.com'
-          target-directory: 'data'
-          target-branch: 'main'
-          
