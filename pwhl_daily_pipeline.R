@@ -27,7 +27,7 @@ pwhl_xg_model_26_27 <- read_rds("R/pwhl_xg_model_26_27.rds") |>
 
 full_refresh <- FALSE
 lookback_days <- 14
-target_season <- 10
+target_season <- 11
 
 # File paths
 
