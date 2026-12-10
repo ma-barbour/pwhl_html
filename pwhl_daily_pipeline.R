@@ -11,7 +11,6 @@ library(stringr)
 library(jsonlite)
 library(httr)
 library(httr2)
-library(vip)
 library(probably)
 library(bundle)
 
