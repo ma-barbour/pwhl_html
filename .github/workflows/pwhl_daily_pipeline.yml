@@ -3,7 +3,7 @@ name: PWHL Daily xG Pipeline
 on:
   schedule:
     - cron: '43 5 * * *'
-  workflow_dispatch: # Allows manual runs from the GitHub Actions tab
+  workflow_dispatch: 
 
 permissions:
   contents: write
@@ -14,33 +14,50 @@ concurrency:
 
 jobs:
   update-pwhl-data:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+
+    env:
+      R_LIBS_USER: /home/runner/R/library
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up R
+        id: setup-r
         uses: r-lib/actions/setup-r@v2
         with:
           r-version: 'release'
           use-public-rspm: true
 
-      - name: Install R packages
-        uses: r-lib/actions/setup-r-dependencies@v2
+      - name: Cache R packages
+        uses: actions/cache@v4
         with:
-          cache-version: 1
-          extra-packages: |
-            any::tidymodels
-            any::xgboost
-            any::readr
-            any::lubridate
-            any::stringr
-            any::jsonlite
-            any::httr
-            any::httr2
-            any::probably
-            any::bundle
+          path: /home/runner/R/library
+          key: pwhl-r-pkgs-v1-ubuntu2404-R${{ steps.setup-r.outputs.installed-r-version }}-2026-12-01
+
+      - name: Install R packages (binary snapshot)
+        shell: Rscript {0}
+        run: |
+          lib <- Sys.getenv("R_LIBS_USER")
+          dir.create(lib, recursive = TRUE, showWarnings = FALSE)
+          options(
+            repos = c(CRAN = "https://packagemanager.posit.co/cran/__linux__/noble/2026-12-01"),
+            HTTPUserAgent = sprintf(
+              "R/%s R (%s)",
+              getRversion(),
+              paste(getRversion(), R.version["platform"], R.version["arch"], R.version["os"])
+            )
+          )
+          pkgs <- c(
+            "dplyr", "tidyr", "purrr", "tibble",
+            "workflows", "parsnip", "recipes", "xgboost", "bundle",
+            "readr", "lubridate", "stringr", "jsonlite", "httr", "httr2"
+          )
+          missing <- setdiff(pkgs, rownames(installed.packages(lib.loc = lib)))
+          if (length(missing) > 0) {
+            install.packages(missing, lib = lib, Ncpus = parallel::detectCores())
+          }
 
       - name: Ensure output directories exist
         run: mkdir -p Data Export
