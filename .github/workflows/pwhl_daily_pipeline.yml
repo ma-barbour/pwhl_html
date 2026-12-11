@@ -3,7 +3,7 @@ name: PWHL Daily xG Pipeline
 on:
   schedule:
     - cron: '43 5 * * *'
-  workflow_dispatch: 
+  workflow_dispatch:
 
 permissions:
   contents: write
